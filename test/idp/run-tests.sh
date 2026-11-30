@@ -16,6 +16,7 @@ export CRYPT_UUID="00000000-0000-0000-0000-000000000003"
 export LUKS_CIPHER="aes-xts-plain64"
 export LUKS_KEYSIZE="512"
 export LUKS_HASH="sha256"
+export LUKS_SECTOR_SIZE="512"
 
 PMAP_TMP=$(mktemp)
 trap 'rm -f "$PMAP_TMP"' EXIT
@@ -86,7 +87,7 @@ while IFS= read -r -d '' pmap; do
     ((TOTAL_TESTS++))
     print_test "$name"
 
-    output=$(envsubst '${BOOT_UUID} ${SYSTEM_UUID} ${CRYPT_UUID} ${LUKS_CIPHER} ${LUKS_KEYSIZE} ${LUKS_HASH} ' < "$pmap" > "$PMAP_TMP" &&
+    output=$(envsubst '${BOOT_UUID} ${SYSTEM_UUID} ${CRYPT_UUID} ${LUKS_CIPHER} ${LUKS_KEYSIZE} ${LUKS_HASH} ${LUKS_SECTOR_SIZE} ' < "$pmap" > "$PMAP_TMP" &&
         pmap --schema "$SCHEMA" --file "$PMAP_TMP" 2>&1)
     exit_code=$?
 
