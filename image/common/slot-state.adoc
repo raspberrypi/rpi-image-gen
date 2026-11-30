@@ -49,7 +49,7 @@ If slot GPT labels can’t be guaranteed, this layout is not suitable for your d
 An update writes a new image to the inactive slot and boots it with tryboot. On the first boot of a slot, and on its first boot after its resident image has changed:
 
 * The slot's `/var` is reset from the image. The image's `/var` is shipped in `/usr/share/factory/var` and replaces the slot's `/var` in entirety before it's mounted. This means that state written by the slot's previous image is discarded. Files in `/var/cache`, `/var/log` and `/var/tmp` are not shipped in the image, but their directories are.
-* Locations such as `/home`, the journal, and <<slot-shared>> classified assets, eg via `SharedPath=`, are retained.
+* Locations such as `/home`, the journal, and <<slot-shared>> classified assets, eg via `SharedDir=`, are retained.
 * Units with `ConditionNeedsUpdate=/etc` run if the device last ran a different image, and on the device's first boot.
 * Units with `ConditionNeedsUpdate=/var` run (because the slot's `/var` has changed).
 
@@ -111,20 +111,20 @@ If you are writing a layer whose software keeps state under `/var` that users wo
 === How it works
 
 . At build time, every `/etc/rpi-image-gen/slot-shared.d/*.conf` file is compiled into `/usr/lib/rpi-image-gen/slot-state.manifest`, `/usr/lib/rpi-image-gen/slot-state.tmpfiles` and `rpi-persist-files-changed.path`. The device reads only these.
-. `slot-shared-generator` runs at early boot and emits a `.mount` systemd unit for each `SharedPath=` in the manifest, mounting `{persistent_dir}/shared/<path>` over `<path>` as a bind mount.
+. `slot-shared-generator` runs at early boot and emits a `.mount` systemd unit for each `SharedDir=` in the manifest, mounting `{persistent_dir}/shared/<path>` over `<path>` as a bind mount.
 . `persistent-shared-init.service` applies `slot-state.tmpfiles` with `systemd-tmpfiles` before the bind mounts activate. It creates the persistent partition's own directories, fills `{persistent_dir}/home` from the image if it is empty, removes each `StaticPath=` from the shared location, then copies into each `{persistent_dir}/shared/<path>` whatever the image has that is missing there. Existing files and directories are left alone. This handles first boot and a re-initialised partition.
 . Bind mounts are guarded by `ConditionPathIsDirectory` on the source. If the directory is absent the mount is skipped and the service falls back to its local path - safe degradation with no boot failure.
 . The initramfs restores each `EarlyPersistFile=` from `{persistent_dir}/common` into `/etc` before switch-root. Changes to them are saved back as described in <<early-persist-files>>.
 
-=== Declaring a shared path
+=== Declaring a shared directory
 
 Drop a `.conf` file into `/etc/rpi-image-gen/slot-shared.d/`, eg via the layer's rootfs overlay or script:
 
 [source]
 ----
 Version=1
-SharedPath=/var/lib/myapp
-SharedPath=/etc/myapp/state
+SharedDir=/var/lib/myapp
+SharedDir=/etc/myapp/state
 ----
 
 Every copy between the image, the device and persistent storage keeps a file's contents, ownership (by numeric ID), mode and modification time.
@@ -133,14 +133,14 @@ Every copy between the image, the device and persistent storage keeps a file's c
 Each key other than `Version=` declares a VFS operation (vfsop) on a path.
 
 `Version=1`:: Required. The format of the file. Any other value fails the build.
-`SharedPath=`:: A directory shared across slots. `{persistent_dir}/shared/<path>` is bind-mounted over it, so every slot reads and writes the same data. Before the bind, files from the image that are missing there are copied in. Existing files are never overwritten, so changes made at runtime are kept. It must exist as a directory in the image. `SharedPath=` directories may be nested.
-`Path=`:: The original name of `SharedPath=`, still accepted.
-`StaticPath=`:: A file or directory inside a `SharedPath=` directory that the image owns rather than the device. The `SharedPath=` may be declared by any file. It is replaced from the active slot on every boot, so it always matches the running image, and anything written to it at runtime is discarded. If the image does not contain it, it is removed from the shared location.
+`SharedDir=`:: A directory shared across slots. `{persistent_dir}/shared/<path>` is bind-mounted over it, so every slot reads and writes the same data. Before the bind, files from the image that are missing there are copied in. Existing files are never overwritten, so changes made at runtime are kept. It must exist as a directory in the image. `SharedDir=` directories may be nested.
+`Path=`:: The original name of `SharedDir=`, still accepted.
+`StaticPath=`:: A file or directory inside a `SharedDir=` directory that the image owns rather than the device. The `SharedDir=` may be declared by any file. It is replaced from the active slot on every boot, so it always matches the running image, and anything written to it at runtime is discarded. If the image does not contain it, it is removed from the shared location.
 `EarlyPersistFile=`:: A single file under `/etc` kept in `{persistent_dir}/common` across boots and slot rotations, and in place before switch-root. A stored copy takes precedence over the image's file. Changes made on the device are saved back, see <<early-persist-files>>.
 
 Each key may appear any number of times. Paths are absolute: a missing leading `/`, a trailing `/` and repeated `/` are corrected. A path must not contain whitespace, `%`, `.` or `..`, must not pass through a symlink in the image, and must not overlap the persistent directory. A path declared more than once with the same vfsop, by any files, is one entry. Declaring it with different vfsops, or using an unknown key, fails the build.
 
-VFS operations are applied in a fixed order, whatever their order in a file: `EarlyPersistFile=`, then `StaticPath=`, then `SharedPath=`. Within each, paths are applied parents first.
+VFS operations are applied in a fixed order, whatever their order in a file: `EarlyPersistFile=`, then `StaticPath=`, then `SharedDir=`. Within each, paths are applied parents first.
 // END generated
 
 For example, the device's SSH host keys are shared across slots, while the SSH configuration follows the active slot:
@@ -148,7 +148,7 @@ For example, the device's SSH host keys are shared across slots, while the SSH c
 [source]
 ----
 Version=1
-SharedPath=/etc/ssh
+SharedDir=/etc/ssh
 StaticPath=/etc/ssh/sshd_config
 StaticPath=/etc/ssh/sshd_config.d
 ----
@@ -177,7 +177,7 @@ Because the image keeps a copy of each declared path (paths under `/var` in `/us
 `EarlyPersistFile=` keeps a single file under `/etc` in sync across boots and slot rotations. It exists for two use-cases:
 
 * Files PID 1 reads as it starts, before any bind mount is in place, eg `/etc/machine-id`.
-* Files that are customised on the device at runtime, eg the hostname or user accounts set by a provisioning agent, `hostnamectl` or `passwd`. These tools replace a file by renaming a new one over it, which fails on a bind-mounted file, so `SharedPath=` cannot be used for them.
+* Files that are customised on the device at runtime, eg the hostname or user accounts set by a provisioning agent, `hostnamectl` or `passwd`. These tools replace a file by renaming a new one over it, which fails on a bind-mounted file, so `SharedDir=` cannot be used for them.
 
 `/etc` is part of the immutable root, so these files are copied rather than bind mounted.
 
@@ -185,7 +185,7 @@ Because the image keeps a copy of each declared path (paths under `/var` in `/us
 
 The initramfs mounts an overlay on `/etc`. The image's `/etc` is the lower layer and a tmpfs, `/run/rpi-etc-overlay/upper`, is the upper layer. It copies each stored file from `{persistent_dir}/common` into the upper layer, so the stored copy (if it exists) is what the system sees.
 
-A write to `/etc` outside a `SharedPath=` goes to the tmpfs, so a change to an early persist file is in RAM until it is saved back.
+A write to `/etc` outside a `SharedDir=` goes to the tmpfs, so a change to an early persist file is in RAM until it is saved back.
 
 === Save
 

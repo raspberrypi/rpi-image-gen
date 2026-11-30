@@ -3,7 +3,7 @@
 # slot-var-reset.service, before the slot's /var is mounted, on its first boot
 # and its first boot after an update.
 #
-# Each SharedPath= under /var is kept as an empty mount point, as its data is
+# Each SharedDir= under /var is kept as an empty mount point, as its data is
 # bound over it. The factory copy has no /var/.updated, and systemd-update-done
 # writes it later in boot, so an interrupted reset is repeated on the next
 # boot.
@@ -18,7 +18,7 @@ manifest=/usr/lib/rpi-image-gen/slot-state.manifest
 shared() {
    while read -r op path _; do
       case "$op:$path" in
-         SharedPath:/var/*) echo "${path#/var}/**" ;;
+         SharedDir:/var/*) echo "${path#/var}/**" ;;
       esac
    done < "$manifest"
 }
