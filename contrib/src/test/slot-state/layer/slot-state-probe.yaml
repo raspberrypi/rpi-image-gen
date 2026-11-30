@@ -1,0 +1,22 @@
+# METABEGIN
+# X-Env-Layer-Name: slot-state-probe
+# X-Env-Layer-Category: test
+# X-Env-Layer-Desc: Logs each run of units with ConditionNeedsUpdate= on /etc
+#  and /var, and installs slot-state-check.
+# X-Env-Layer-Version: 1.0.0
+# X-Env-Layer-Requires: rpi-connect-lite,rpi-connect-ota,slot-state
+#
+# X-Env-VarPrefix: ci
+#
+# X-Env-Var-cmd:
+# X-Env-Var-cmd-Desc: Execute this cmd after deploy, with the deploy dir as
+#  its only arg
+# X-Env-Var-cmd-Required: n
+# X-Env-Var-cmd-Valid: string
+# X-Env-Var-cmd-Set: n
+#
+# METAEND
+---
+mmdebstrap:
+  customize-hooks:
+    - $BDEBSTRAP_HOOKS/enable-units "$1" slot-state-probe-etc slot-state-probe-var
