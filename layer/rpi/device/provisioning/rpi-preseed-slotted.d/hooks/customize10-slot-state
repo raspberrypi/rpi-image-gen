@@ -22,7 +22,7 @@ install -d "${out}/var/lib/rpi-preseed" "$(dirname "$conf")"
 IFS=, read -ra domains <<< "$IGconf_rpipreseed_domains"
 {
    echo "Version=1"
-   echo "SharedPath=/var/lib/rpi-preseed"
+   echo "SharedDir=/var/lib/rpi-preseed"
    for d in "${domains[@]}"; do
       for f in $(files "$d"); do
          echo "EarlyPersistFile=${f}"

@@ -1,5 +1,5 @@
 #!/bin/sh
-# systemd generator to bind-mount each SharedPath= in the slot-state manifest
+# systemd generator to bind-mount each SharedDir= in the slot-state manifest
 
 set -eu
 
@@ -10,7 +10,7 @@ MANIFEST=/usr/lib/rpi-image-gen/slot-state.manifest
 [ -f "$MANIFEST" ] || exit 0
 
 while read -r op path store seed bind; do
-    [ "$op" = SharedPath ] || continue
+    [ "$op" = SharedDir ] || continue
 
     # An optional bind is skipped if its store is missing, and the path falls
     # back to the image's copy. A required bind fails local-fs.target.
