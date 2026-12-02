@@ -2,7 +2,7 @@
 # X-Env-Layer-Name: image-base
 # X-Env-Layer-Category: image
 # X-Env-Layer-Desc: Default image settings and build attributes.
-# X-Env-Layer-Version: 2.4.0
+# X-Env-Layer-Version: 2.5.0
 # X-Env-Layer-Requires: sys-build-base,sbom-base,target-config,artefact-base,deploy-base,fs-base
 # X-Env-Layer-RequiresProvider: device
 #
@@ -69,7 +69,7 @@
 # X-Env-Var-idp_schema-Valid: string
 # X-Env-Var-idp_schema-Set: lazy
 #
-# X-Env-Var-outputdir: ${IGconf_sys_workroot}/image-${IGconf_image_name}
+# X-Env-Var-outputdir: ${IGconf_sys_workroot}/image-${IGconf_image_name}-${IGconf_image_version}
 # X-Env-Var-outputdir-Desc: Location of all image build artefacts.
 # X-Env-Var-outputdir-Required: n
 # X-Env-Var-outputdir-Valid: string
