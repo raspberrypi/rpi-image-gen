@@ -2,7 +2,7 @@
 # X-Env-Layer-Name: rpi-connect-ota
 # X-Env-Layer-Category: service
 # X-Env-Layer-Desc: Configures Raspberry Pi Connect's Remote Update capability
-# X-Env-Layer-Version: 1.1.0
+# X-Env-Layer-Version: 1.2.0
 # X-Env-Layer-RequiresProvider: rpi-connect-client
 #
 # X-Env-VarRequires: IGconf_device_user1
@@ -13,12 +13,10 @@
 # X-Env-Var-bfmt: transitional
 # X-Env-Var-bfmt-Desc: otamaker bundle format to produce. Must be readable by
 #  the Applicator on the device that receives it, which may not be the same as
-#  the version installed by this layer.
-#  legacy: _contents_.yaml only (format 1)
-#  manifest: _manifest_.yaml only (format 2)
-#  transitional: Both, for applicators that read either format.
+#  the version installed by this layer. Refer to the otamaker documentation for
+#  further details.
 # X-Env-Var-bfmt-Required: n
-# X-Env-Var-bfmt-Valid: legacy,manifest,transitional
+# X-Env-Var-bfmt-Valid: manifest,transitional
 # X-Env-Var-bfmt-Set: lazy
 # METAEND
 ---
