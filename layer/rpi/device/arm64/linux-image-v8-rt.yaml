@@ -1,0 +1,22 @@
+# METABEGIN
+# X-Env-Layer-Name: rpi-linux-v8-rt
+# X-Env-Layer-Category: kernel
+# X-Env-Layer-Desc: Raspberry Pi v8 kernel configured with PREEMPT_RT for
+#  deterministic real-time performance
+# X-Env-Layer-Version: 1.0.0
+# X-Env-Layer-Requires: rpi-linux-base
+# X-Env-Layer-RequiresProvider: hw:device:rpi,hw:isa:armv8
+# X-Env-Layer-AfterProvider: debian-base
+# X-Env-Layer-Status: experimental
+# X-Env-Layer-Status-Desc: Less tested than the standard kernels. Upstream
+#  changes can affect latency. Please report issues to
+#  https://github.com/raspberrypi/linux
+# METAEND
+---
+env:
+  INITRD: "No"
+mmdebstrap:
+  architectures:
+    - arm64
+  packages:
+    - linux-image-rpi-v8-rt

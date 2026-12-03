@@ -14,7 +14,7 @@ from env_resolver import (
     LazyEnvResolver,
     AnchorRegistry,
 )
-from logger import LogConfig, log_error, log_info
+from logger import LogConfig, log_error, log_info, log_warning
 from validators import parse_validator
 
 
@@ -106,6 +106,12 @@ def _pipeline_main(args):
     except ValueError as exc:
         log_error(f"{exc}")
         raise SystemExit(1)
+
+    for layer_name in build_order:
+        info = manager.get_layer_info(layer_name)
+        if info['status'] != 'active':
+            desc = f": {info['status_desc']}" if info['status_desc'] else ""
+            log_warning(f"layer {layer_name} {info['version']} is {info['status']}{desc}")
 
     try:
         manager.run_generators_for_layers(build_order)

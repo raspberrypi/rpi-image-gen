@@ -1292,6 +1292,9 @@ def _layer_main(args):
             print(f"Version: {layer_info['version']}")
             print(f"Category: {layer_info['category']}")
             print(f"Description: {layer_info['description']}")
+            print(f"Status: {layer_info['status']}")
+            if layer_info['status_desc']:
+                print(f"Status Description: {layer_info['status_desc']}")
             print(f"Type: {layer_info['type']}")
             if layer_info.get('type') == 'dynamic' and layer_info.get('generator'):
                 print(f"Generator: {layer_info['generator']}")

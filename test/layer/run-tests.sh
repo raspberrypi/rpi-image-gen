@@ -28,6 +28,7 @@ PIPELINE_LAYER_FILES=(
   "arm64-toolchain.yaml"
   "debian-packages.yaml"
   "test-env-var-deps.yaml"
+  "valid-status.yaml"
 )
 
 for file in "${PIPELINE_LAYER_FILES[@]}"; do
@@ -358,6 +359,16 @@ run_test "layer-discovery" \
     0 \
     "Layer discovery should find test layers"
 
+run_test "layer-status-describe" \
+    "ig layer --path ${LAYERS} --describe test-status 2>/dev/null | grep -q '^Status: experimental$'" \
+    0 \
+    "Layer status should be described"
+
+run_test "layer-status-invalid" \
+    "ig metadata --validate ${LAYERS}/invalid-status.yaml" \
+    1 \
+    "Unknown layer status should be rejected"
+
 
 print_header "AUTO-SET AND APPLY-ENV TESTS"
 
@@ -400,6 +411,16 @@ run_test "layer-apply-env-valid" \
     0 \
     "Pipeline apply-env should work with valid metadata"
 
+
+run_test "layer-apply-env-status-warning" \
+    'TMP_ENV=$(mktemp) && \
+     make_pipeline_env "$TMP_ENV" && \
+     ig pipeline --env-in "$TMP_ENV" --layers test-status --path '"${PIPELINE_LAYER_DIR}"' \
+        --env-out /dev/null 2>&1 >/dev/null | \
+        grep -q "^Warning: layer test-status 1.0.0 is experimental: Minimal testing$"; \
+     status=$?; rm -f "$TMP_ENV"; exit $status' \
+    0 \
+    "Pipeline should warn for an experimental layer"
 
 # Layer apply-env with invalid metadata
 run_test "layer-apply-env-invalid" \

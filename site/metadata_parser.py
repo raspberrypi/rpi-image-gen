@@ -129,6 +129,8 @@ SUPPORTED_FIELD_PATTERNS = {
     XEnv.layer_requires_provider(): {"type": "single", "description": "Capabilities that must exist in the build (validation only)"},
     XEnv.layer_after_provider(): {"type": "single", "description": "Capabilities that must exist and precede this layer in the build"},
     XEnv.layer_sets(): {"type": "single", "description": "Internal variables set when this layer is present (KEY=VALUE)"},
+    XEnv.layer_status(): {"type": "single", "description": "Layer status (active, experimental or deprecated)"},
+    XEnv.layer_status_desc(): {"type": "single", "description": "Layer status message"},
 
     # Variable definition patterns (these match multiple fields)
     f"{XEnv.VAR_PREFIX}": {"type": "pattern", "description": "Environment variable definition"},
