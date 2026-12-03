@@ -21,6 +21,7 @@ fi
 # Filesystem assets
 [[ -f "$IGconf_target_path" ]] && files+=("$IGconf_target_path")
 files+=("${IGconf_target_dir}/${IGconf_sbom_filename:-}")
+files+=("${IGconf_target_dir}/${IGconf_sbom_name:-}"-*.sbom)
 files+=("${IGconf_target_dir}/manifest")
 files+=("${IGconf_target_dir}/config.yaml")
 

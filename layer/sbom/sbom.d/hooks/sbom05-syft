@@ -26,8 +26,11 @@ scan_args=()
 scan_target=
 
 
-# Set up source or auto-detect if none specified
-if spec=$(igconf getval sbom_syft_source 2>/dev/null) && [[ -n "$spec" ]]; then
+# Sets scan_target and scan_args from a syft source specifier
+syft_source() {
+   local spec=$1 target resolved
+   scan_args=()
+   scan_target=
    case "$spec" in
       podman:*|docker:*)
          scan_args+=( "--scope" "all-layers" )
@@ -56,6 +59,12 @@ if spec=$(igconf getval sbom_syft_source 2>/dev/null) && [[ -n "$spec" ]]; then
          fi
          ;;
    esac
+}
+
+
+# Set up source or auto-detect if none specified
+if spec=$(igconf getval sbom_syft_source 2>/dev/null) && [[ -n "$spec" ]]; then
+   syft_source "$spec"
 else
    target=$(realpath -e "$IGconf_target_path") || die "sbom: non-existent target"
    if [[ -f "$target" ]]; then
@@ -69,9 +78,39 @@ else
 fi
 
 
+# Additional SBOMs from an earlier build
+rm -f -- "${outdir}/${IGconf_sbom_name}"-*.sbom
+
 msg "$SYFT scanning $scan_target ${scan_args[*]}"
 
 syft -c "$SYFTCFG" "$scan_target" "${scan_args[@]}" \
    --source-name "$IGconf_sbom_name" \
    --source-version "$IGconf_sbom_version" \
    > "${outdir}/${IGconf_sbom_filename}"
+
+
+# An additional SBOM for each scan drop-in, named after the drop-in file. The
+# file holds a single syft source specifier.
+scan_dropin() {
+   local file=$1 layer=$2 version=$3 name=${1##*/}
+   local out="${outdir}/${IGconf_sbom_name}-${name}.sbom"
+   local -a lines
+
+   [[ $out != "${outdir}/${IGconf_sbom_filename}" ]] ||
+      die "sbom: $file: would overwrite ${IGconf_sbom_filename}"
+
+   mapfile -t lines < "$file"
+   (( ${#lines[@]} == 1 )) && [[ -n ${lines[0]} ]] ||
+      die "sbom: $file: expected a single source specifier"
+
+   syft_source "${lines[0]}"
+
+   msg "$SYFT scanning $scan_target ${scan_args[*]} for $layer $version"
+
+   syft -c "$SYFTCFG" "$scan_target" "${scan_args[@]}" \
+      --source-name "${IGconf_sbom_name}-${name}" \
+      --source-version "$IGconf_sbom_version" \
+      > "$out"
+}
+
+foreach_dropin "$LAYER_NAME" "$LAYER_VERSION" scan scan_dropin
