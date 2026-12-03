@@ -253,6 +253,16 @@ class XEnv:
         return f"{cls.LAYER_PREFIX}Sets"
 
     @classmethod
+    def layer_status(cls) -> str:
+        """Build layer status field: X-Env-Layer-Status"""
+        return f"{cls.LAYER_PREFIX}Status"
+
+    @classmethod
+    def layer_status_desc(cls) -> str:
+        """Build layer status description field: X-Env-Layer-Status-Desc"""
+        return f"{cls.LAYER_PREFIX}Status-Desc"
+
+    @classmethod
     def is_layer_field(cls, field_name: str) -> bool:
         """Check if field name is an X-Env-Layer field."""
         return field_name.startswith(cls.LAYER_PREFIX)
@@ -794,7 +804,8 @@ class EnvLayer:
                  after_provider: List[str] = None,
                  conflicts: List[str] = None, layer_type: str = "static",
                  generator: str = "", config_file: str = "",
-                 sets: Dict[str, str] = None):
+                 sets: Dict[str, str] = None,
+                 status: str = "active", status_desc: str = ""):
         self.name = name
         self.description = description
         self.version = version
@@ -812,6 +823,8 @@ class EnvLayer:
         self.generator = generator
         self.config_file = config_file
         self.sets = sets or {}
+        self.status = status
+        self.status_desc = status_desc
 
     @classmethod
     def from_metadata_fields(cls, metadata_dict: Dict[str, str],
@@ -834,6 +847,10 @@ class EnvLayer:
             raise ValueError(f"Invalid layer type '{layer_type}' in {filepath}")
         if layer_type == "dynamic" and not generator:
             raise ValueError(f"Layer '{layer_name}' marked dynamic but no X-Env-Layer-Generator specified")
+        status = metadata_dict.get(XEnv.layer_status(), "active")
+        status_desc = ' '.join(metadata_dict.get(XEnv.layer_status_desc(), "").split())
+        if status not in ("active", "experimental", "deprecated"):
+            raise ValueError(f"Invalid layer status '{status}' in {filepath}")
 
         # Parse dependency lists
         requires_str = metadata_dict.get(XEnv.layer_requires(), "")
@@ -880,6 +897,8 @@ class EnvLayer:
             generator=generator,
             config_file=config_file,
             sets=sets,
+            status=status,
+            status_desc=status_desc,
         )
 
     @staticmethod
@@ -1055,6 +1074,8 @@ class EnvLayer:
             "provider_requires": self.requires_provider,
             "after_provider": self.after_provider,
             "sets": self.sets,
+            "status": self.status,
+            "status_desc": self.status_desc,
         }
 
     def __repr__(self) -> str:

@@ -144,7 +144,7 @@ Generators that use `argparse` or `getopt` should parse from `argv[3:]`, as `arg
 === Layer Attributes
 `X-Env-Layer-Name`: Layer name
 
-`X-Env-Layer-Description`: Human-readable description of the layer's purpose
+`X-Env-Layer-Desc`: Human-readable description of the layer's purpose
 
 `X-Env-Layer-Category`: Categorisation (device, image, etc.). Freeform. Not validated.
 
@@ -163,6 +163,10 @@ Generators that use `argparse` or `getopt` should parse from `argv[3:]`, as `arg
 `X-Env-Layer-Type`: Static (default) or dynamic
 
 `X-Env-Layer-Generator`: If dynamic, the generator invoked by the loader
+
+`X-Env-Layer-Status`: `active` (default), `experimental` or `deprecated`. A build warns for each experimental or deprecated layer it uses
+
+`X-Env-Layer-Status-Desc`: Optional message about the layer's status, shown in the warning and the layer's documentation
 
 `X-Env-Layer-Sets`: Space-separated KEY=VALUE pairs injected into the build environment when this layer is present
 
