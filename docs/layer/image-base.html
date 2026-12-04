@@ -13,6 +13,8 @@
         .policy-lazy { background: #ffc107; color: #212529; text-decoration: none; }
         .policy-force { background: #dc3545; color: white; text-decoration: none; }
         .policy-skip { background: #6c757d; color: white; text-decoration: none; }
+        .status-experimental { background: #ffc107; color: #212529; }
+        .status-deprecated { background: #dc3545; }
         .policy-immediate:hover { background: #1e7e34; }
         .policy-lazy:hover { background: #e0a800; }
         .policy-force:hover { background: #c82333; }
@@ -124,7 +126,7 @@
     <div class="header">
         <h1>image-base</h1>
         <span class="badge">image</span>
-        <span class="badge">v2.4.0</span>
+        <span class="badge">v2.5.0</span>
         <p>Default image settings and build attributes.</p>
     </div>
     <div class="section">
@@ -405,7 +407,7 @@ ssh $USER@signer "SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH sign-boot-image" &lt; "$1
                     <td><code>IGconf_image_outputdir</code></td>
                     <td>Location of all image build artefacts.</td>
                     <td>
-                           <code class="long-default">${IGconf_sys_workroot}/image-${IGconf_image_name}</code>
+                           <code class="long-default">${IGconf_sys_workroot}/image-${IGconf_image_name}-${IGconf_image_version}</code>
                     </td>
                     <td>Non-empty string value</td>
                     <td>

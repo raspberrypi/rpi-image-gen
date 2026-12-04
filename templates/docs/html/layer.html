@@ -127,9 +127,9 @@
         <h1>{{ layer.layer_info.name }}</h1>
         {% if layer.layer_info.category %}<span class="badge">{{ layer.layer_info.category }}</span>{% endif %}
         {% if layer.layer_info.version %}<span class="badge">v{{ layer.layer_info.version }}</span>{% endif %}
-        {% if layer.layer_info.status != 'active' %}<span class="badge status-{{ layer.layer_info.status }}">{{ layer.layer_info.status }}</span>{% endif %}
+        {%- if layer.layer_info.status != 'active' %}<span class="badge status-{{ layer.layer_info.status }}">{{ layer.layer_info.status }}</span>{% endif %}
         <p>{{ layer.layer_info.description or 'No description available' }}</p>
-        {% if layer.layer_info.status_desc %}<p><strong>Status:</strong> {{ layer.layer_info.status_desc }}</p>{% endif %}
+        {%- if layer.layer_info.status_desc %}<p><strong>Status:</strong> {{ layer.layer_info.status_desc }}</p>{% endif %}
     </div>
 
     {%- if layer.companion_html %}

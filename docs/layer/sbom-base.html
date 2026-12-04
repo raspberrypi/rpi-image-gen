@@ -13,6 +13,8 @@
         .policy-lazy { background: #ffc107; color: #212529; text-decoration: none; }
         .policy-force { background: #dc3545; color: white; text-decoration: none; }
         .policy-skip { background: #6c757d; color: white; text-decoration: none; }
+        .status-experimental { background: #ffc107; color: #212529; }
+        .status-deprecated { background: #dc3545; }
         .policy-immediate:hover { background: #1e7e34; }
         .policy-lazy:hover { background: #e0a800; }
         .policy-force:hover { background: #c82333; }
@@ -124,8 +126,25 @@
     <div class="header">
         <h1>sbom-base</h1>
         <span class="badge">audit</span>
-        <span class="badge">v2.0.0</span>
+        <span class="badge">v2.1.0</span>
         <p>SBOM provider and settings.</p>
+    </div>
+    <div class="section">
+        <h2>Additional Documentation</h2>
+        <div class="companion-content">
+            <div class="sect1">
+<h2 id="_additional_sboms"><a class="anchor" href="#_additional_sboms"></a><a class="link" href="#_additional_sboms">Additional SBOMs</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Any layer may request an additional SBOM using files in its <code>scan</code> drop-in directory for this layer, ie static files in <code>&lt;layer-stem&gt;.d/for/sbom-base/scan/</code> and dynamic files written at build time to <code>$LAYER_WORKDIR/for/sbom-base/scan/</code>, no later than <code>sbom</code>. See <em>Drop-ins for Other Layers</em> in the layer documentation for version-specific directories, precedence and ordering.</p>
+</div>
+<div class="paragraph">
+<p>A file must hold a single source specifier, which the SBOM provider interprets. With <code>syft</code>, it may take any of the forms <code>IGconf_sbom_syft_source</code> accepts. Each file produces <code>&lt;sbom_name&gt;-&lt;file name&gt;.sbom</code>, which is deployed with the image&#8217;s SBOM.</p>
+</div>
+</div>
+</div>
+
+        </div>
     </div>
     <div class="section">
         <h2>Relationships</h2>
@@ -167,7 +186,7 @@
                 </tr>
                 <tr>
                     <td><code>IGconf_sbom_version</code></td>
-                    <td>Version string of the SBOM</td>
+                    <td>Version string of the build&#39;s SBOMs</td>
                     <td>
                            <code class="long-default">${IGconf_artefact_version}</code>
                     </td>
@@ -178,7 +197,8 @@
                 </tr>
                 <tr>
                     <td><code>IGconf_sbom_name</code></td>
-                    <td>Identifier name of the SBOM</td>
+                    <td>Identifier of the build&#39;s SBOMs. Additional SBOMs are
+ prefixed with this.</td>
                     <td>
                            <code class="long-default">${IGconf_artefact_target_name}-${IGconf_sbom_version}</code>
                     </td>
@@ -189,7 +209,7 @@
                 </tr>
                 <tr>
                     <td><code>IGconf_sbom_filename</code></td>
-                    <td>SBOM filename</td>
+                    <td>File name of the image&#39;s SBOM</td>
                     <td>
                            <code>${IGconf_sbom_name}.sbom</code>
                     </td>
