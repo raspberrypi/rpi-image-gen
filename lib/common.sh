@@ -59,6 +59,7 @@ runsafe()
       ${PYTHONPATH:+PYTHONPATH="$PYTHONPATH"} \
       ${NS_SETUP:+NS_SETUP="$NS_SETUP"} \
       ${_NS_APT_ARCHIVES:+_NS_APT_ARCHIVES="$_NS_APT_ARCHIVES"} \
+      ${SOURCE_DATE_EPOCH:+SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH"} \
       "${args[@]}"
    _ret=$?
    if [[ $_ret -ne 0 ]]
