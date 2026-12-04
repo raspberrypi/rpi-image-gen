@@ -13,6 +13,8 @@
         .policy-lazy { background: #ffc107; color: #212529; text-decoration: none; }
         .policy-force { background: #dc3545; color: white; text-decoration: none; }
         .policy-skip { background: #6c757d; color: white; text-decoration: none; }
+        .status-experimental { background: #ffc107; color: #212529; }
+        .status-deprecated { background: #dc3545; }
         .policy-immediate:hover { background: #1e7e34; }
         .policy-lazy:hover { background: #e0a800; }
         .policy-force:hover { background: #c82333; }
@@ -229,7 +231,7 @@
 <div class="ulist">
 <ul>
 <li>
-<p>Compatible with <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html#ConditionNeedsUpdate="><code>ConditionNeedsUpdate=/etc</code></a>. A rotation to a slot built with a newer <code>SOURCE_DATE_EPOCH</code> is an update of <code>/usr</code>.</p>
+<p>Compatible with <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html#ConditionNeedsUpdate="><code>ConditionNeedsUpdate=/etc</code></a>. A rotation to a slot with a different image, newer or older, is an update of <code>/usr</code>.</p>
 </li>
 </ul>
 </div>
@@ -272,7 +274,7 @@
 <h2 id="_slot_updates"><a class="anchor" href="#_slot_updates"></a><a class="link" href="#_slot_updates">Slot updates</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>An update writes a new image to the inactive slot and boots it with tryboot. On the first boot of a slot after its resident image has changed:</p>
+<p>An update writes a new image to the inactive slot and boots it with tryboot. On the first boot of a slot, and on its first boot after its resident image has changed:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -280,10 +282,10 @@
 <p>The slot&#8217;s <code>/var</code> is reset from the image. The image&#8217;s <code>/var</code> is shipped in <code>/usr/share/factory/var</code> and replaces the slot&#8217;s <code>/var</code> in entirety before it&#8217;s mounted. This means that state written by the slot&#8217;s previous image is discarded. Files in <code>/var/cache</code>, <code>/var/log</code> and <code>/var/tmp</code> are not shipped in the image, but their directories are.</p>
 </li>
 <li>
-<p>Locations such as <code>/home</code>, the journal, and <a href="#slot-shared">Slot-shared application data</a> classified assets, eg via <code>SharedPath=</code>, are retained.</p>
+<p>Locations such as <code>/home</code>, the journal, and <a href="#slot-shared">Slot-shared application data</a> classified assets, eg via <code>SharedDir=</code>, are retained.</p>
 </li>
 <li>
-<p>Units with <code>ConditionNeedsUpdate=/etc</code> run if the device has not run this image (or a newer one) before.</p>
+<p>Units with <code>ConditionNeedsUpdate=/etc</code> run if the device last ran a different image, and on the device&#8217;s first boot.</p>
 </li>
 <li>
 <p>Units with <code>ConditionNeedsUpdate=/var</code> run (because the slot&#8217;s <code>/var</code> has changed).</p>
@@ -301,7 +303,7 @@
 </td>
 <td class="content">
 <div class="paragraph">
-<p>A slot&#8217;s image is regarded as updated when it was built with a newer <code>SOURCE_DATE_EPOCH</code> than the image its <code>/var</code> was last reset for. An image with an older <code>SOURCE_DATE_EPOCH</code> than the previous resident slot image is not detected, the slot&#8217;s <code>/var</code> is not reset, and units using <code>ConditionNeedsUpdate=</code> on <code>/var</code> or <code>/etc</code> will not run.</p>
+<p>Images are told apart by their <code>SOURCE_DATE_EPOCH</code>. Two images built with the same <code>SOURCE_DATE_EPOCH</code> are regarded as the same image.</p>
 </div>
 </td>
 </tr>
@@ -326,7 +328,7 @@
 <div class="sect2">
 <h3 id="_verifying_a_slot_update"><a class="anchor" href="#_verifying_a_slot_update"></a><a class="link" href="#_verifying_a_slot_update">Verifying a slot update</a></h3>
 <div class="paragraph">
-<p>These commands show which slot is running, whether the update units ran on this boot, and the state of the persistent partition. The update units run on the first boot of a slot after an update, and not on later boots.</p>
+<p>These commands show which slot is running, whether the update units ran on this boot, and the state of the persistent partition. The update units run on the first boot of a slot and on its first boot after an update, and not on later boots.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -382,7 +384,7 @@ systemctl --failed</code></pre>
 <p>At build time, every <code>/etc/rpi-image-gen/slot-shared.d/*.conf</code> file is compiled into <code>/usr/lib/rpi-image-gen/slot-state.manifest</code>, <code>/usr/lib/rpi-image-gen/slot-state.tmpfiles</code> and <code>rpi-persist-files-changed.path</code>. The device reads only these.</p>
 </li>
 <li>
-<p><code>slot-shared-generator</code> runs at early boot and emits a <code>.mount</code> systemd unit for each <code>SharedPath=</code> in the manifest, mounting <code>/persistent/shared/&lt;path&gt;</code> over <code>&lt;path&gt;</code> as a bind mount.</p>
+<p><code>slot-shared-generator</code> runs at early boot and emits a <code>.mount</code> systemd unit for each <code>SharedDir=</code> in the manifest, mounting <code>/persistent/shared/&lt;path&gt;</code> over <code>&lt;path&gt;</code> as a bind mount.</p>
 </li>
 <li>
 <p><code>persistent-shared-init.service</code> applies <code>slot-state.tmpfiles</code> with <code>systemd-tmpfiles</code> before the bind mounts activate. It creates the persistent partition&#8217;s own directories, fills <code>/persistent/home</code> from the image if it is empty, removes each <code>StaticPath=</code> from the shared location, then copies into each <code>/persistent/shared/&lt;path&gt;</code> whatever the image has that is missing there. Existing files and directories are left alone. This handles first boot and a re-initialised partition.</p>
@@ -397,15 +399,15 @@ systemctl --failed</code></pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_declaring_a_shared_path"><a class="anchor" href="#_declaring_a_shared_path"></a><a class="link" href="#_declaring_a_shared_path">Declaring a shared path</a></h3>
+<h3 id="_declaring_a_shared_directory"><a class="anchor" href="#_declaring_a_shared_directory"></a><a class="link" href="#_declaring_a_shared_directory">Declaring a shared directory</a></h3>
 <div class="paragraph">
 <p>Drop a <code>.conf</code> file into <code>/etc/rpi-image-gen/slot-shared.d/</code>, eg via the layer&#8217;s rootfs overlay or script:</p>
 </div>
 <div class="listingblock">
 <div class="content">
 <pre class="highlight"><code>Version=1
-SharedPath=/var/lib/myapp
-SharedPath=/etc/myapp/state</code></pre>
+SharedDir=/var/lib/myapp
+SharedDir=/etc/myapp/state</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -420,17 +422,17 @@ SharedPath=/etc/myapp/state</code></pre>
 <dd>
 <p>Required. The format of the file. Any other value fails the build.</p>
 </dd>
-<dt class="hdlist1"><code>SharedPath=</code></dt>
+<dt class="hdlist1"><code>SharedDir=</code></dt>
 <dd>
-<p>A directory shared across slots. <code>/persistent/shared/&lt;path&gt;</code> is bind-mounted over it, so every slot reads and writes the same data. Before the bind, files from the image that are missing there are copied in. Existing files are never overwritten, so changes made at runtime are kept. It must exist as a directory in the image. <code>SharedPath=</code> directories may be nested.</p>
+<p>A directory shared across slots. <code>/persistent/shared/&lt;path&gt;</code> is bind-mounted over it, so every slot reads and writes the same data. Before the bind, files from the image that are missing there are copied in. Existing files are never overwritten, so changes made at runtime are kept. It must exist as a directory in the image. <code>SharedDir=</code> directories may be nested.</p>
 </dd>
 <dt class="hdlist1"><code>Path=</code></dt>
 <dd>
-<p>The original name of <code>SharedPath=</code>, still accepted.</p>
+<p>The original name of <code>SharedDir=</code>, still accepted.</p>
 </dd>
 <dt class="hdlist1"><code>StaticPath=</code></dt>
 <dd>
-<p>A file or directory inside a <code>SharedPath=</code> directory that the image owns rather than the device. The <code>SharedPath=</code> may be declared by any file. It is replaced from the active slot on every boot, so it always matches the running image, and anything written to it at runtime is discarded. If the image does not contain it, it is removed from the shared location.</p>
+<p>A file or directory inside a <code>SharedDir=</code> directory that the image owns rather than the device. The <code>SharedDir=</code> may be declared by any file. It is replaced from the active slot on every boot, so it always matches the running image, and anything written to it at runtime is discarded. If the image does not contain it, it is removed from the shared location.</p>
 </dd>
 <dt class="hdlist1"><code>EarlyPersistFile=</code></dt>
 <dd>
@@ -442,7 +444,7 @@ SharedPath=/etc/myapp/state</code></pre>
 <p>Each key may appear any number of times. Paths are absolute: a missing leading <code>/</code>, a trailing <code>/</code> and repeated <code>/</code> are corrected. A path must not contain whitespace, <code>%</code>, <code>.</code> or <code>..</code>, must not pass through a symlink in the image, and must not overlap the persistent directory. A path declared more than once with the same vfsop, by any files, is one entry. Declaring it with different vfsops, or using an unknown key, fails the build.</p>
 </div>
 <div class="paragraph">
-<p>VFS operations are applied in a fixed order, whatever their order in a file: <code>EarlyPersistFile=</code>, then <code>StaticPath=</code>, then <code>SharedPath=</code>. Within each, paths are applied parents first.</p>
+<p>VFS operations are applied in a fixed order, whatever their order in a file: <code>EarlyPersistFile=</code>, then <code>StaticPath=</code>, then <code>SharedDir=</code>. Within each, paths are applied parents first.</p>
 </div>
 <div class="paragraph">
 <p>For example, the device&#8217;s SSH host keys are shared across slots, while the SSH configuration follows the active slot:</p>
@@ -450,7 +452,7 @@ SharedPath=/etc/myapp/state</code></pre>
 <div class="listingblock">
 <div class="content">
 <pre class="highlight"><code>Version=1
-SharedPath=/etc/ssh
+SharedDir=/etc/ssh
 StaticPath=/etc/ssh/sshd_config
 StaticPath=/etc/ssh/sshd_config.d</code></pre>
 </div>
@@ -491,7 +493,7 @@ StaticPath=/etc/ssh/sshd_config.d</code></pre>
 <p>Files PID 1 reads as it starts, before any bind mount is in place, eg <code>/etc/machine-id</code>.</p>
 </li>
 <li>
-<p>Files that are customised on the device at runtime, eg the hostname or user accounts set by a provisioning agent, <code>hostnamectl</code> or <code>passwd</code>. These tools replace a file by renaming a new one over it, which fails on a bind-mounted file, so <code>SharedPath=</code> cannot be used for them.</p>
+<p>Files that are customised on the device at runtime, eg the hostname or user accounts set by a provisioning agent, <code>hostnamectl</code> or <code>passwd</code>. These tools replace a file by renaming a new one over it, which fails on a bind-mounted file, so <code>SharedDir=</code> cannot be used for them.</p>
 </li>
 </ul>
 </div>
@@ -504,7 +506,7 @@ StaticPath=/etc/ssh/sshd_config.d</code></pre>
 <p>The initramfs mounts an overlay on <code>/etc</code>. The image&#8217;s <code>/etc</code> is the lower layer and a tmpfs, <code>/run/rpi-etc-overlay/upper</code>, is the upper layer. It copies each stored file from <code>/persistent/common</code> into the upper layer, so the stored copy (if it exists) is what the system sees.</p>
 </div>
 <div class="paragraph">
-<p>A write to <code>/etc</code> outside a <code>SharedPath=</code> goes to the tmpfs, so a change to an early persist file is in RAM until it is saved back.</p>
+<p>A write to <code>/etc</code> outside a <code>SharedDir=</code> goes to the tmpfs, so a change to an early persist file is in RAM until it is saved back.</p>
 </div>
 </div>
 <div class="sect2">

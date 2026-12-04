@@ -13,6 +13,8 @@
         .policy-lazy { background: #ffc107; color: #212529; text-decoration: none; }
         .policy-force { background: #dc3545; color: white; text-decoration: none; }
         .policy-skip { background: #6c757d; color: white; text-decoration: none; }
+        .status-experimental { background: #ffc107; color: #212529; }
+        .status-deprecated { background: #dc3545; }
         .policy-immediate:hover { background: #1e7e34; }
         .policy-lazy:hover { background: #e0a800; }
         .policy-force:hover { background: #c82333; }
@@ -124,7 +126,7 @@
     <div class="header">
         <h1>rpi-connect-ota</h1>
         <span class="badge">service</span>
-        <span class="badge">v1.1.0</span>
+        <span class="badge">v1.2.0</span>
         <p>Configures Raspberry Pi Connect&#39;s Remote Update capability</p>
     </div>
     <div class="section">
@@ -152,14 +154,12 @@
                     <td><code>IGconf_connectota_bfmt</code></td>
                     <td>otamaker bundle format to produce. Must be readable by
  the Applicator on the device that receives it, which may not be the same as
- the version installed by this layer.
- legacy: _contents_.yaml only (format 1)
- manifest: _manifest_.yaml only (format 2)
- transitional: Both, for applicators that read either format.</td>
+ the version installed by this layer. Refer to the otamaker documentation for
+ further details.</td>
                     <td>
                            <code>transitional</code>
                     </td>
-                    <td>Must be one of: legacy, manifest, transitional</td>
+                    <td>Must be one of: manifest, transitional</td>
                     <td>
                         <a href="variable-validation.html#set-policies" class="badge policy-lazy" title="Click for policy and validation help">lazy</a>
                     </td>

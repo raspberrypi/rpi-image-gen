@@ -487,7 +487,7 @@ mmdebstrap:
 <p><code>X-Env-Layer-Name</code>: Layer name</p>
 </div>
 <div class="paragraph">
-<p><code>X-Env-Layer-Description</code>: Human-readable description of the layer&#8217;s purpose</p>
+<p><code>X-Env-Layer-Desc</code>: Human-readable description of the layer&#8217;s purpose</p>
 </div>
 <div class="paragraph">
 <p><code>X-Env-Layer-Category</code>: Categorisation (device, image, etc.). Freeform. Not validated.</p>
@@ -515,6 +515,12 @@ mmdebstrap:
 </div>
 <div class="paragraph">
 <p><code>X-Env-Layer-Generator</code>: If dynamic, the generator invoked by the loader</p>
+</div>
+<div class="paragraph">
+<p><code>X-Env-Layer-Status</code>: <code>active</code> (default), <code>experimental</code> or <code>deprecated</code>. A build warns for each experimental or deprecated layer it uses</p>
+</div>
+<div class="paragraph">
+<p><code>X-Env-Layer-Status-Desc</code>: Optional message about the layer&#8217;s status, shown in the warning and the layer&#8217;s documentation</p>
 </div>
 <div class="paragraph">
 <p><code>X-Env-Layer-Sets</code>: Space-separated KEY=VALUE pairs injected into the build environment when this layer is present</p>

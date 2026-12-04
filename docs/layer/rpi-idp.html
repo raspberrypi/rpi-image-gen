@@ -13,6 +13,8 @@
         .policy-lazy { background: #ffc107; color: #212529; text-decoration: none; }
         .policy-force { background: #dc3545; color: white; text-decoration: none; }
         .policy-skip { background: #6c757d; color: white; text-decoration: none; }
+        .status-experimental { background: #ffc107; color: #212529; }
+        .status-deprecated { background: #dc3545; }
         .policy-immediate:hover { background: #1e7e34; }
         .policy-lazy:hover { background: #e0a800; }
         .policy-force:hover { background: #c82333; }
@@ -124,7 +126,7 @@
     <div class="header">
         <h1>rpi-idp</h1>
         <span class="badge">device</span>
-        <span class="badge">v1.0.0</span>
+        <span class="badge">v1.1.0</span>
         <p>Image Description Provisioning (IDP) configuration
  for Raspberry Pi devices.</p>
     </div>
@@ -187,6 +189,81 @@
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="provisioning-stores"><a class="anchor" href="#provisioning-stores"></a><a class="link" href="#provisioning-stores">Provisioning stores (IDP 2.3.0)</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A store is somewhere on the device that a provisioning tool can write per-device data to after flashing the image, for example OS customisation configuration or identity data. The image decides where its stores are, and the section for each purpose decides what goes in them.</p>
+</div>
+<div class="paragraph">
+<p>A <code>filesystem</code> store&#8217;s partition must have a mountpoint. On the device, the store&#8217;s data is at that mountpoint followed by <code>location</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-json" data-lang="json">"stores": {
+  "customisation": { "type": "filesystem", "partition": "persistent", "location": "/" }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>New purposes are added to the schema as minor versions, together with the section that describes their data. For example, identity data on a raw partition:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-json" data-lang="json">"stores": {
+  "customisation": { "type": "filesystem", "partition": "persistent", "location": "/" },
+  "identity": { "type": "raw", "partition": "provision" }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="os-customisation"><a class="anchor" href="#os-customisation"></a><a class="link" href="#os-customisation">OS customisation (IDP 2.3.0)</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Describes how the image accepts a per-device OS customisation: the mechanism it runs determines the configuration a provisioning tool writes to the <code>customisation</code> store.</p>
+</div>
+<div class="paragraph">
+<p>New mechanisms are added to the schema as minor versions.</p>
+</div>
+<div class="paragraph">
+<p>A single-slot image, with the configuration on the boot partition:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-json" data-lang="json">"stores": {
+  "customisation": { "type": "filesystem", "partition": "boot", "location": "/" }
+},
+"customisation": { "mechanism": "rpi-preseed" }</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A slotted image, with the configuration on the persistent partition:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-json" data-lang="json">"stores": {
+  "customisation": { "type": "filesystem", "partition": "persistent", "location": "/" }
+},
+"customisation": {
+  "mechanism": "rpi-preseed",
+  "rpi-preseed": { "domains": ["system", "user", "time", "locale"] }
+}</code></pre>
+</div>
+</div>
+<div class="exampleblock">
+<div class="content">
+<div class="paragraph">
+<p>== Contributing to the IDP document</p>
+</div>
+<div class="paragraph">
+<p>Layers can contribute to sections that the IDP schema marks as <code>"x-dropin": true</code> using drop-ins for <code>rpi-idp</code> in a directory named after the section, eg <code>for/rpi-idp/stores/</code>. Each file holds JSON for part of the section. A later layer&#8217;s file replaces an earlier layer&#8217;s file of the same name, and an empty file removes it. The remaining files are then merged in order: objects are merged, arrays are appended, and any other value from a later file replaces an earlier one. The result is validated against the schema.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
 
         </div>
     </div>
@@ -202,6 +279,41 @@
             <a href="rpi-device-base.html" class="dep-badge">rpi-device-base</a>
             
         </div>
+        <p><strong>Requires Provider:</strong> image</p>
+    </div>
+    <div class="section">
+        <h2>Hooks</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 1%; white-space: nowrap;">Phase</th>
+                    <th>Hooks</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>deploy</code></td>
+                    <td>deploy10-idp</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="section">
+        <h2>Late Hooks</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 1%; white-space: nowrap;">Phase</th>
+                    <th>Hooks</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>postimage</code></td>
+                    <td>postimage50-idp</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 
     <div class="section">
