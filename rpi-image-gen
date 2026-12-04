@@ -218,7 +218,9 @@ collect_layers()
 
    # Generate the bootstrap information, resolving all variables. Configuration
    # input is only from the input env file, so run it in a clean room.
+   # SOURCE_DATE_EPOCH is passed for layer generators, eg snapshot time.
    env -i PATH="$PATH" \
+     ${SOURCE_DATE_EPOCH:+SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH"} \
      ig pipeline \
       --env-in "${TMPDIR}/config.env" \
       --layers "${layers[@]}" \
@@ -320,6 +322,7 @@ prepare_build_config()
    _bdebstrap+=( --hostname "${IGconf_device_hostname:-rpi-image-gen}" )
    _bdebstrap+=( --output   "${IGconf_target_dir:?not set}" )
    _bdebstrap+=( --target   "${IGconf_target_path:?not set}" )
+   [[ -z ${SOURCE_DATE_EPOCH:-} ]] || _bdebstrap+=( --env SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" )
 
    # Process all options from the configuration and selectively set apt/dpkg opts
    # or other dynamically driven settings.
