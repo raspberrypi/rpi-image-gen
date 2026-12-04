@@ -1,0 +1,7 @@
+= SBOM Base
+
+== Additional SBOMs
+
+Any layer may request an additional SBOM using files in its `scan` drop-in directory for this layer, ie static files in `<layer-stem>.d/for/sbom-base/scan/` and dynamic files written at build time to `$LAYER_WORKDIR/for/sbom-base/scan/`, no later than `sbom`. See _Drop-ins for Other Layers_ in the layer documentation for version-specific directories, precedence and ordering.
+
+A file must hold a single source specifier, which the SBOM provider interprets. With `syft`, it may take any of the forms `IGconf_sbom_syft_source` accepts. Each file produces `<sbom_name>-<file name>.sbom`, which is deployed with the image's SBOM.

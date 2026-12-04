@@ -2,7 +2,7 @@
 # X-Env-Layer-Name: sbom-base
 # X-Env-Layer-Category: audit
 # X-Env-Layer-Desc: SBOM provider and settings.
-# X-Env-Layer-Version: 2.0.0
+# X-Env-Layer-Version: 2.1.0
 # X-Env-Layer-Requires: artefact-base
 #
 # X-Env-VarPrefix: sbom
@@ -14,19 +14,20 @@
 # X-Env-Var-enable-Set: y
 #
 # X-Env-Var-version: ${IGconf_artefact_version}
-# X-Env-Var-version-Desc: Version string of the SBOM
+# X-Env-Var-version-Desc: Version string of the build's SBOMs
 # X-Env-Var-version-Required: n
 # X-Env-Var-version-Valid: string
 # X-Env-Var-version-Set: y
 #
 # X-Env-Var-name: ${IGconf_artefact_target_name}-${IGconf_sbom_version}
-# X-Env-Var-name-Desc: Identifier name of the SBOM
+# X-Env-Var-name-Desc: Identifier of the build's SBOMs. Additional SBOMs are
+#  prefixed with this.
 # X-Env-Var-name-Required: n
 # X-Env-Var-name-Valid: string
 # X-Env-Var-name-Set: y
 #
 # X-Env-Var-filename: ${IGconf_sbom_name}.sbom
-# X-Env-Var-filename-Desc: SBOM filename
+# X-Env-Var-filename-Desc: File name of the image's SBOM
 # X-Env-Var-filename-Required: n
 # X-Env-Var-filename-Valid: string
 # X-Env-Var-filename-Set: y
