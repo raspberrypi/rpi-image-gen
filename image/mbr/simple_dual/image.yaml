@@ -3,7 +3,7 @@
 # X-Env-Layer-Category: image
 # X-Env-Layer-Desc: Raspberry Pi OS style image layout with MBR, vfat
 #  boot partition, and a root partition that can be ext4 or btrfs.
-# X-Env-Layer-Version: 2.5.0
+# X-Env-Layer-Version: 2.6.0
 # X-Env-Layer-Requires: image-base,rpi-storage-binder
 # X-Env-Layer-Provides: image
 #
@@ -42,15 +42,19 @@
 # X-Env-Var-disksig-Valid: regex:^(random|0x(?!0{8})[0-9a-fA-F]{8})$
 # X-Env-Var-disksig-Set: lazy
 #
-# X-Env-Var-devid_scheme: by-slot
+# X-Env-Var-devid_scheme: partuuid
 # X-Env-Var-devid_scheme-Desc: How root and boot are referenced in /etc/fstab
 #  and on the kernel command line.
 #  by-slot: /dev/disk/by-slot symlinks. This layout's udev rule creates them
-#  for the boot-medium devices that rpi-storage-binder tags.
+#  for the boot-medium devices that rpi-storage-binder tags. Requires an
+#  initramfs (udev must have run before the kernel can resolve root=);
+#  the kernel layers set INITRD=No, so by-slot cannot resolve the root
+#  in the stock configuration.
 #  partuuid: PARTUUID derived from the MBR disk signature, as Raspberry Pi OS
-#  tooling expects. Not available with pmap 'crypt': partition 2 holds the
-#  LUKS2 container, and the unlocked root filesystem is a device-mapper
-#  device with no PARTUUID of its own.
+#  tooling expects. Kernel native, no initramfs or udev required. Not
+#  available with pmap 'crypt': partition 2 holds the LUKS2 container, and
+#  the unlocked root filesystem is a device-mapper device with no PARTUUID
+#  of its own.
 # X-Env-Var-devid_scheme-Required: n
 # X-Env-Var-devid_scheme-Valid: by-slot,partuuid
 # X-Env-Var-devid_scheme-Set: y
