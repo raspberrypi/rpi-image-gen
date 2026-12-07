@@ -1,0 +1,7 @@
+X-Env-Trait-pi1-Desc: Raspberry Pi 1 - BCM2835 platform (single ARM11, ARMv6)
+X-Env-Trait-pi1-Valid: bool
+X-Env-Trait-pi1-Triggers:
+ when=y set (hw:soc:bcm2835)=y
+ when=y set (hw:storage:sd)=y
+ when=y set (hw:ethernet)=y
+ when=y set (boot:rpi:vc-firmware)=y

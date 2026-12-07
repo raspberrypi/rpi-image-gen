@@ -28,6 +28,13 @@ X-Env-Trait-bcm2837-Triggers:
  when=y set (hw:exec:user:aarch64)=y
  when=y set (hw:exec:user:aarch32)=y
 
+X-Env-Trait-bcm2835-Desc: Broadcom BCM2835 - Raspberry Pi 1 / Zero 1 (single ARM11, ARMv6)
+X-Env-Trait-bcm2835-Valid: bool
+X-Env-Trait-bcm2835-Triggers:
+ when=y set (hw:uarch:arm11)=y
+ when=y set (hw:exec:kernel:aarch32)=y
+ when=y set (hw:exec:user:aarch32)=y
+
 X-Env-Trait-bcm2710-Desc: Broadcom BCM2710 (BCM2710A1) - quad Cortex-A53 die (used in BCM2837 package and RP3A0 SiP)
 X-Env-Trait-bcm2710-Valid: bool
 X-Env-Trait-bcm2710-Triggers:
