@@ -46,6 +46,34 @@ apply_fragment() {
 foreach_dropin "$LAYER_NAME" "$LAYER_VERSION" cmdline.d apply_fragment
 
 
+# Resolve the root=ROOTDEV placeholder. The device family's 00-defaults
+# drop-in carries it as a fallback, and an image layer (50-root / 50-slot)
+# supplies the real root= device. Drop-ins are processed in plan order and
+# '-' only removes args contributed earlier, so when the image layer is
+# planned before the device family the placeholder would survive and, as
+# the last root=, break the boot. When a real root= is present it wins
+# in either order; the placeholder is only kept when it is the only
+# root= available.
+if (( ${#tokens[@]} )); then
+   has_real_root=0
+   for t in "${tokens[@]}"; do
+      if [[ $t == root=* && $t != root=ROOTDEV ]]; then
+         has_real_root=1
+      fi
+   done
+   if (( has_real_root )); then
+      keep=()
+      for t in "${tokens[@]}"; do
+         if [[ $t == root=ROOTDEV ]]; then
+            continue
+         fi
+         keep+=("$t")
+      done
+      tokens=("${keep[@]}")
+   fi
+fi
+
+
 if (( ! ${#tokens[@]} )); then
    exit 0
 fi

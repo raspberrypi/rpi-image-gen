@@ -7,6 +7,10 @@ set -uo pipefail
 IGTOP=$(readlink -f "$(dirname "$0")/../../")
 LAYER="${IGTOP}/image/mbr/simple_dual"
 
+# The cmdline assembler tests drive the linux-base hook directly, which
+# relies on the helpers exported by lib/common.sh.
+source "${IGTOP}/lib/common.sh"
+
 WORKDIR=$(mktemp -d -t image-layer.XXXXXX)
 trap 'rm -rf "$WORKDIR"' EXIT
 
@@ -187,6 +191,70 @@ run_test "devid-cmdline-by-slot" \
     'test "$(cat "$d/$FRAG")" = "-root=* root=/dev/disk/by-slot/system"' \
     0 \
     "By-slot should replace root= with the system slot link"
+
+print_header "CMDLINE ASSEMBLER TESTS"
+
+ASSEMBLER="${IGTOP}/layer/base/linux-base.d/hooks/late/preimage10-cmdline"
+
+# Stage a two-layer plan: a device family providing 00-defaults (with the
+# root=ROOTDEV placeholder) and an image layer providing 50-root (with the
+# real root=). $1 = "image-first" or "device-first"; $2 = "no-image" omits
+# the image layer. Echoes the stage dir.
+stage_assembler() {
+    local d la lb
+    d=$(mktemp -d -p "$WORKDIR")
+    la="$d/la"; lb="$d/lb"
+    mkdir -p "$la" "$lb" "$la/la.d/for/linux-base/cmdline.d" "$lb/lb.d/for/linux-base/cmdline.d"
+    touch "$la/la.yaml" "$lb/lb.yaml"
+    echo "-root=* root=PARTUUID=abcd1234-02" > "$la/la.d/for/linux-base/cmdline.d/50-root"
+    echo "console=tty1 root=ROOTDEV fsck.repair=yes rootwait" > "$lb/lb.d/for/linux-base/cmdline.d/00-defaults"
+    if [ "${2:-}" = no-image ]; then
+        rm -rf "$la/la.d"
+        printf 'amfamily:1.0.0:%s:amfamily:x:%s\n' "$lb/lb.yaml" "$lb/work" > "$d/layer.plan"
+    elif [ "$1" = image-first ]; then
+        printf 'imglayer:1.0.0:%s:imglayer:x:%s\namfamily:1.0.0:%s:amfamily:x:%s\n' \
+            "$la/la.yaml" "$la/work" "$lb/lb.yaml" "$lb/work" > "$d/layer.plan"
+    else
+        printf 'amfamily:1.0.0:%s:amfamily:x:%s\nimglayer:1.0.0:%s:imglayer:x:%s\n' \
+            "$lb/lb.yaml" "$lb/work" "$la/la.yaml" "$la/work" > "$d/layer.plan"
+    fi
+    echo "$d"
+}
+
+# Run the assembler hook against a staged plan. $1 = stage dir.
+run_assembler() {
+    local d=$1
+    mkdir -p "$d/tgt"
+    PLAN="$d/layer.plan" LAYER_NAME=linux-base LAYER_VERSION=2.0.0 \
+        "$ASSEMBLER" "$d/tgt" > /dev/null 2>&1
+}
+
+# When the image layer is planned before the device family, the placeholder
+# used to survive and, as the last root=, break the boot.
+read -r d <<<"$(stage_assembler image-first)"
+run_assembler "$d"
+run_test "cmdline-rootdev-image-first" \
+    'test "$(cat "$d/tgt/etc/kernel/cmdline")" = "root=PARTUUID=abcd1234-02 console=tty1 fsck.repair=yes rootwait"' \
+    0 \
+    "With the image layer planned first, the placeholder should be dropped and the real root= kept"
+
+# The device-family-first order (the one that worked) must be unchanged:
+# 50-root strips the placeholder and appends the real root= last.
+read -r d <<<"$(stage_assembler device-first)"
+run_assembler "$d"
+run_test "cmdline-rootdev-device-first" \
+    'test "$(cat "$d/tgt/etc/kernel/cmdline")" = "console=tty1 fsck.repair=yes rootwait root=PARTUUID=abcd1234-02"' \
+    0 \
+    "With the device family planned first, the placeholder should be stripped and the real root= kept"
+
+# Without any image layer, the placeholder is the only root= and is kept.
+read -r d <<<"$(stage_assembler x no-image)"
+run_assembler "$d"
+run_test "cmdline-rootdev-fallback" \
+    'grep -q "root=ROOTDEV" "$d/tgt/etc/kernel/cmdline" && \
+     grep -q "console=tty1" "$d/tgt/etc/kernel/cmdline"' \
+    0 \
+    "Without an image layer, the placeholder should be kept as the only root="
 
 print_header "UNRESOLVED DISK SIGNATURE TESTS"
 
