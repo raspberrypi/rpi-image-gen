@@ -6,6 +6,8 @@ import os
 from collections import OrderedDict
 from typing import List, Optional, Dict, Tuple
 
+import yaml
+
 from layer_manager import LayerManager
 from env_types import EnvVariable, VariableResolver, XEnv
 from env_resolver import (
@@ -201,23 +203,54 @@ def _log_providers(manager: LayerManager, build_order: List[str]) -> None:
 
 
 def _write_layer_plan(path: str, build_order: List[str], manager: LayerManager) -> None:
-    # A WORKROOT: tag, not ${WORKDIR}'s "${@WORKROOT}/..." anchor form -
-    # @WORKROOT may need real shell evaluation this process can't do; bash
-    # resolves the tag via map_path, same as DEVICE_ASSET/IMAGE_ASSET.
+    # JSON. layers holds one entry per layer, in build order: the fields the
+    # engine derives, then the layer's X-Env-Layer-* fields as the engine
+    # uses them, defaults applied, whether declared or not.
+    # workdir is a WORKROOT: tag, not ${WORKDIR}'s "${@WORKROOT}/..." anchor
+    # form - @WORKROOT may need real shell evaluation this process can't do;
+    # bash resolves the tag via map_path, same as DEVICE_ASSET/IMAGE_ASSET.
     try:
+        layers = []
+        for layer in build_order:
+            key = manager._resolve_key(layer)
+            info = manager.get_layer_info(layer)
+            resolved = manager.layer_files.get(key, "")
+            metadata = {
+                XEnv.layer_name(): info["name"],
+                XEnv.layer_version(): info["version"],
+                XEnv.layer_description(): info["description"],
+                XEnv.layer_category(): info["category"],
+                XEnv.layer_type(): info["type"],
+                XEnv.layer_status(): info["status"],
+                XEnv.layer_status_desc(): info["status_desc"],
+            }
+            layers.append({
+                "source": manager.layer_source_files.get(key, ""),
+                "resolved": resolved,
+                "workdir": f"WORKROOT:{info['workdir_suffix']}",
+                "uuid": info["uuid"],
+                "mmdebstrap": _has_mmdebstrap(resolved),
+                "metadata": metadata,
+            })
         with open(path, "w", encoding="utf-8") as handle:
-            for layer in build_order:
-                info = manager.get_layer_info(layer) or {}
-                version = info.get("version", "")
-                static = manager.layer_source_files.get(manager._resolve_key(layer), "")
-                resolved = manager.layer_files.get(manager._resolve_key(layer), "")
-                workdir = f"WORKROOT:{info.get('workdir_suffix', '')}"
-                uuid = info.get('uuid', '')
-                handle.write(f'{layer}:{version}:{static}:{resolved}:{uuid}:{workdir}\n')
+            json.dump({"layers": layers}, handle, indent=2)
+            handle.write("\n")
         print(f"Layer plan written to: {path}")
     except Exception as exc:
         print(f"Error writing layer plan to {path}: {exc}")
         raise SystemExit(1)
+
+
+def _has_mmdebstrap(resolved: str) -> bool:
+    # Whether a layer contributes its own config to the bdebstrap chain
+    if not resolved:
+        return False
+    try:
+        with open(resolved, "rb") as handle:
+            data = yaml.safe_load(handle)
+    except Exception as exc:
+        raise ValueError(f"{resolved}: {exc}") from exc
+    return isinstance(data, dict) and bool(data.get("mmdebstrap"))
 
 
 def _build_anchor_map_from_layers(manager: LayerManager, layers: List[str]) -> Dict[str, Dict[str, Optional[str]]]:

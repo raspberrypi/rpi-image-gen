@@ -229,6 +229,9 @@ collect_layers()
       --plan-out "${TMPDIR}/layer.plan" \
       || die "pipeline failed"
 
+   "${IGTOP}/builtin/scripts/plan2meta.py" "${TMPDIR}/layer.plan" "${TMPDIR}/layer.plan.d" \
+      || die "layer plan conversion failed"
+
    msg "PIPELINE: OK"
 
    # Normalise
@@ -263,6 +266,7 @@ collect_layers()
       [[ -f "$src" ]] || die "Missing bootstrap file: $src"
       cp "$src" "$bdir" || die
    done
+   rsync -a --delete "${TMPDIR}/layer.plan.d/" "${bdir}/layer.plan.d/" || die
    if [ -d "${DYNROOT}" ] ; then
       mkdir -p "${bdir}/dynamic" && rsync -a ${DYNROOT}/ "${bdir}/dynamic/"
    fi
@@ -391,7 +395,7 @@ prepare_build_config()
    # Layers declaring an mmdebstrap mapping contribute their own config
    local mmpaths
    mmpaths=$(mmdebstrap_layer_paths "${ctx[LAYER_PLAN]}") \
-      || die "Failed to parse one or more YAML layers"
+      || die "Failed to read the layer plan"
 
    local -A mmset=()
    local mmpath

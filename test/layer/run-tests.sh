@@ -70,6 +70,13 @@ print_fail() {
     FAILED_TEST_NAMES+=("$1")
 }
 
+# Layer names in a layer plan, in build order
+plan_layers() {
+    python3 -c 'import json, sys
+for layer in json.load(open(sys.argv[1]))["layers"]:
+    print(layer["metadata"]["X-Env-Layer-Name"])' "$1"
+}
+
 run_test() {
     local test_name="$1"
     local command="$2"
@@ -734,7 +741,7 @@ run_test "provider-ordering" \
      ig pipeline --env-in "$TMP_ENV" \
         --layers test-provider-ordering-consumer test-provider-base \
         --path "$TMP_DIR" --env-out "$TMP_OUT" --plan-out "$TMP_ORDER" >/dev/null && \
-     awk '"'"'/^test-provider-base:/{base=NR} /^test-provider-ordering-consumer:/{con=NR} END{exit !(base < con)}'"'"' "$TMP_ORDER" && \
+     test "$(plan_layers "$TMP_ORDER" | grep -x -e test-provider-base -e test-provider-ordering-consumer | paste -sd" ")" = "test-provider-base test-provider-ordering-consumer" && \
      rm -rf "$TMP_ENV" "$TMP_OUT" "$TMP_ORDER" "$TMP_DIR"' \
     0 \
     "AfterProvider should enforce provider before consumer in build order"
@@ -849,7 +856,7 @@ run_test "conditional-requires-fires" \
      printf "IGROOT=%s\nSRCROOT=%s\n" "${IGTOP}" "${IGTOP}" > "$TMP_ENV" && \
      ig pipeline --env-in "$TMP_ENV" --layers test-cond-requires-consumer \
         --path "$TMP_DIR" --env-out "$TMP_OUT" --plan-out "$TMP_ORDER" >/dev/null && \
-     grep -q "^test-cond-requires-dep:" "$TMP_ORDER" && \
+     plan_layers "$TMP_ORDER" | grep -qx test-cond-requires-dep && \
      rm -rf "$TMP_ENV" "$TMP_OUT" "$TMP_ORDER" "$TMP_DIR"' \
     0 \
     "A conditional Requires: gated on has('hw:pcie') should pull in its dependency when the consumer itself unconditionally provides hw:pcie"
@@ -862,7 +869,7 @@ run_test "conditional-requires-not-fires" \
      printf "IGROOT=%s\nSRCROOT=%s\n" "${IGTOP}" "${IGTOP}" > "$TMP_ENV" && \
      ig pipeline --env-in "$TMP_ENV" --layers test-cond-requires-notfire-consumer \
         --path "$TMP_DIR" --env-out "$TMP_OUT" --plan-out "$TMP_ORDER" >/dev/null && \
-     ! grep -q "^test-cond-requires-dep:" "$TMP_ORDER" && \
+     ! plan_layers "$TMP_ORDER" | grep -qx test-cond-requires-dep && \
      rm -rf "$TMP_ENV" "$TMP_OUT" "$TMP_ORDER" "$TMP_DIR"' \
     0 \
     "A conditional Requires: gated on an absent trait (has('hw:bluetooth')) should not pull in its dependency"
@@ -875,7 +882,7 @@ run_test "conditional-requires-first-order-only" \
      printf "IGROOT=%s\nSRCROOT=%s\n" "${IGTOP}" "${IGTOP}" > "$TMP_ENV" && \
      ig pipeline --env-in "$TMP_ENV" --layers test-cond-requires-firstorder-target \
         --path "$TMP_DIR" --env-out "$TMP_OUT" --plan-out "$TMP_ORDER" >/dev/null && \
-     ! grep -q "^test-cond-requires-firstorder-dep:" "$TMP_ORDER" && \
+     ! plan_layers "$TMP_ORDER" | grep -qx test-cond-requires-firstorder-dep && \
      rm -rf "$TMP_ENV" "$TMP_OUT" "$TMP_ORDER" "$TMP_DIR"' \
     0 \
     "A conditional Requires: gated on a token only provided by the very dependency it would pull in must not fire - single pass, no fixed point"
@@ -950,8 +957,8 @@ run_test "pipeline-build-order" \
      make_pipeline_env "$TMP_ENV" && \
      ig pipeline --env-in "$TMP_ENV" --layers test-with-deps --path '"${PIPELINE_LAYER_DIR}"' \
         --env-out "$TMP_ENV_OUT" --plan-out "$TMP_ORDER" >/dev/null && \
-     grep -q "^test-basic:" "$TMP_ORDER" && \
-     grep -q "^test-with-deps:" "$TMP_ORDER" && \
+     plan_layers "$TMP_ORDER" | grep -qx test-basic && \
+     plan_layers "$TMP_ORDER" | grep -qx test-with-deps && \
      rm -f "$TMP_ENV" "$TMP_ENV_OUT" "$TMP_ORDER"' \
     0 \
     "Pipeline should write build plan for dependencies"
@@ -961,9 +968,9 @@ run_test "pipeline-build-order-env-deps" \
      make_pipeline_env "$TMP_ENV" "ARCH=arm64" "DISTRO=debian" && \
      ig pipeline --env-in "$TMP_ENV" --layers test-env-var-deps --path '"${PIPELINE_LAYER_DIR}"' \
         --env-out "$TMP_ENV_OUT" --plan-out "$TMP_ORDER" >/dev/null && \
-     grep -q "^test-basic:" "$TMP_ORDER" && \
-     grep -q "^arm64-toolchain:" "$TMP_ORDER" && \
-     grep -q "^debian-packages:" "$TMP_ORDER" && \
+     plan_layers "$TMP_ORDER" | grep -qx test-basic && \
+     plan_layers "$TMP_ORDER" | grep -qx arm64-toolchain && \
+     plan_layers "$TMP_ORDER" | grep -qx debian-packages && \
      rm -f "$TMP_ENV" "$TMP_ENV_OUT" "$TMP_ORDER"' \
     0 \
     "Pipeline should resolve env-based deps and write build order"
