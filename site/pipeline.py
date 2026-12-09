@@ -223,6 +223,10 @@ def _write_layer_plan(path: str, build_order: List[str], manager: LayerManager) 
                 XEnv.layer_type(): info["type"],
                 XEnv.layer_status(): info["status"],
                 XEnv.layer_status_desc(): info["status_desc"],
+                XEnv.layer_requires(): [
+                    {"name": name, "version": version}
+                    for name, version in manager.get_resolved_dependencies(layer)
+                ],
             }
             layers.append({
                 "source": manager.layer_source_files.get(key, ""),

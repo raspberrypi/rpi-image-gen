@@ -31,6 +31,9 @@ for layer in plan["layers"]:
         "RESOLVED": layer["resolved"],
         "WORKDIR": layer["workdir"],
         "UUID": layer["uuid"],
+        "REQUIRES": " ".join(
+            f"{dep['name']}-{dep['version']}" for dep in metadata["X-Env-Layer-Requires"]
+        ),
     }
     entry = f"{fields['NAME']}-{fields['VERSION']}"
     lines = []
