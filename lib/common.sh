@@ -372,7 +372,7 @@ foreach_layer_in_plan() {
       "$_callback" \
          "${_field[NAME]}" \
          "${_field[VERSION]}" \
-         "$(map_path "${_field[SOURCE]%.yaml}")" \
+         "$(map_path "${_field[SOURCESTEM]}")" \
          "${_field[RESOLVED]}" \
          "$(map_path "${_field[WORKDIR]}")" \
          "${_field[UUID]}" \

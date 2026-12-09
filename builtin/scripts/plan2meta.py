@@ -28,6 +28,7 @@ for layer in plan["layers"]:
         "NAME": metadata["X-Env-Layer-Name"],
         "VERSION": metadata["X-Env-Layer-Version"],
         "SOURCE": layer["source"],
+        "SOURCESTEM": layer["source"].removesuffix(".yaml"),
         "RESOLVED": layer["resolved"],
         "WORKDIR": layer["workdir"],
         "UUID": layer["uuid"],
