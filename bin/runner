@@ -47,7 +47,7 @@ phase_args() {
          PHASE_ARGS+=("${IGconf_target_path:?"required for $phase"}")
          PHASE_ARGS+=("${IGconf_image_outputdir:?"required for $phase"}")
          ;;
-      postimage)
+      image|postimage)
          PHASE_ARGS+=("${IGconf_image_outputdir:?"required for $phase"}")
          ;;
       sbom)

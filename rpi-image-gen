@@ -500,6 +500,7 @@ generate_filesystem()
 # Stage 5: Image generation
 #   preimage hooks
 #   Invoke image provider
+#   image hooks
 #   postimage hooks
 ###############################################################################
 generate_images() {
@@ -531,6 +532,8 @@ generate_images() {
             || die "genimage error ($cfg)"
       done
    fi
+
+   runenv "${ctx[FINALENV]}" -s ns runner image "${ctx[LAYER_PLAN]}"
 
    runenv "${ctx[FINALENV]}" -s ns runner postimage "${ctx[LAYER_PLAN]}"
 }

@@ -112,6 +112,8 @@ Create disk images from the prepared filesystem using the provider.
 * Hook point <<hooks,`preimage`>>
   ** _Example Use_ - Creating genimage templates, setting up image creation resources.
 * *Image Generation*: Execute the image provider to create images.
+* Hook point <<hooks,`image`>>
+  ** _Example Use_ - Creating additional images, eg a recovery image.
 * Hook point <<hooks,`postimage`>>
   ** _Example Use_ - Custom packaging, signing with device keys, etc.
 
@@ -171,6 +173,7 @@ A hook must not read from standard input. Runner passes the build's stdin throug
 | postbuild  | main      | After bdebstrap, before sbom
 | sbom       | main      | After postbuild
 | preimage   | main      | After sbom, before image generation
+| image      | main      | After image generation, before postimage. For creating images
 | postimage  | main      | After image generation
 | finalize   | main      | After sbom and image generation, before deploy
 | deploy     | main      | Final stage
