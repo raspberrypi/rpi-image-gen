@@ -1,0 +1,46 @@
+#!/bin/bash
+#
+# Run genimage on each config, after every layer's normal image hooks: the
+# cfg.d drop-ins every layer provides, then each *genimage*.cfg in the image
+# output directory
+
+set -euo pipefail
+
+outdir=$1
+
+
+run_genimage() {
+   rm -rf -- "$tmp"
+
+   genimage \
+      --rootpath   "$IGconf_target_path" \
+      --tmppath    "$tmp" \
+      --inputpath  "$outdir" \
+      --outputpath "$outdir" \
+      --loglevel   "$IGconf_genimage_loglevel" \
+      --config     "$1" \
+      | pv -t -F 'Generating image...%t' \
+      || die "genimage error ($1), working files in ${tmp}"
+
+   rm -rf -- "$tmp"
+}
+
+
+# foreach_dropin callback. An empty drop-in disables one of the same name.
+run_dropin() {
+   [[ -s $1 ]] || return 0
+   run_genimage "$1"
+}
+
+
+# Nothing to make an image from
+[[ -d ${IGconf_target_path:?} ]] || exit 0
+
+tmp="${LAYER_WORKDIR:?}/genimage-tmp"
+
+foreach_dropin "$LAYER_NAME" "$LAYER_VERSION" cfg.d run_dropin
+
+for cfg in "$outdir"/*genimage*.cfg; do
+   [[ -f $cfg ]] || continue
+   run_genimage "$cfg"
+done

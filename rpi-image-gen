@@ -499,42 +499,17 @@ generate_filesystem()
 ###############################################################################
 # Stage 5: Image generation
 #   preimage hooks
-#   Invoke image provider
 #   image hooks
 #   postimage hooks
 ###############################################################################
 generate_images() {
-   local provider=$(get_var IGconf_image_provider "${ctx[FINALENV]}")
-   [[ -z "$provider" ]] && return 0
+   get_var IGconf_image_outputdir "${ctx[FINALENV]}" > /dev/null || return 0
 
    [[ ${ctx[INTERACTIVE]} == y ]] && { ask "Generate image(s)?" y || exit 0 ; }
 
-   local filesystem=$(get_var IGconf_target_path "${ctx[FINALENV]}") || die "no filesystem"
-   local output_path=$(get_var IGconf_image_outputdir "${ctx[FINALENV]}") || die "no out path"
-
    msg "\nIMAGE"
-
    runenv "${ctx[FINALENV]}" -s ns runner preimage "${ctx[LAYER_PLAN]}"
-
-   if [[ "$provider" == genimage && -d "$filesystem" ]] ; then
-      mkdir -p "${TMPDIR}/genimage"
-      local cfg
-      for cfg in "${output_path}"/genimage*.cfg; do
-         [[ -f $cfg ]] || continue
-         runenv "${ctx[FINALENV]}" -s ns env genimage \
-            --rootpath   "$filesystem" \
-            --tmppath    "${TMPDIR}/genimage" \
-            --inputpath  "$output_path" \
-            --outputpath "$output_path" \
-            --loglevel=1 \
-            --config     "$cfg"  \
-            | pv -t -F 'Generating image...%t' \
-            || die "genimage error ($cfg)"
-      done
-   fi
-
    runenv "${ctx[FINALENV]}" -s ns runner image "${ctx[LAYER_PLAN]}"
-
    runenv "${ctx[FINALENV]}" -s ns runner postimage "${ctx[LAYER_PLAN]}"
 }
 

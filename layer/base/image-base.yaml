@@ -2,7 +2,7 @@
 # X-Env-Layer-Name: image-base
 # X-Env-Layer-Category: image
 # X-Env-Layer-Desc: Default image settings and build attributes.
-# X-Env-Layer-Version: 2.5.0
+# X-Env-Layer-Version: 3.0.0
 # X-Env-Layer-Requires: sys-build-base,sbom-base,target-config,artefact-base,deploy-base,fs-base
 # X-Env-Layer-RequiresProvider: device
 #
@@ -74,13 +74,6 @@
 # X-Env-Var-outputdir-Required: n
 # X-Env-Var-outputdir-Valid: string
 # X-Env-Var-outputdir-Set: y
-#
-# X-Env-Var-provider: genimage
-# X-Env-Var-provider-Desc: Image generation provider
-# X-Env-Var-provider-Required: n
-# X-Env-Var-provider-Valid: keywords:genimage
-# X-Env-Var-provider-Set: lazy
-# X-Env-Var-provider-Triggers: when=IGconf_image_provider == 'genimage' set IG_ENABLE_HOST_GENIMAGE=y policy=force
 #
 # X-Env-Var-assetdir: /dev/null
 # X-Env-Var-assetdir-Desc: Image specific asset location. Use this directory

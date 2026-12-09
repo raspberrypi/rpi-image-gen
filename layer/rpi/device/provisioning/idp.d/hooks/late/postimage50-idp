@@ -21,8 +21,8 @@ else
    warn "IDP: No Provisioning Map installed. Raspberry Pi provisioning flow unsupported."
 fi
 
-# Only genimage output is supported for IDP flow
-if [ "${IGconf_image_provider:-}" = "genimage" ] && [ -f ${1}/genimage.cfg ] ; then
+# The IDP is generated from genimage.cfg
+if [ -f ${1}/genimage.cfg ] ; then
    # Sections the IDP schema marks as taking drop-ins
    mapfile -t sections < <(python3 -c '
 import json, sys
@@ -68,6 +68,8 @@ for key, value in json.load(open(sys.argv[1])).get("properties", {}).items():
       pmap --schema "$IGconf_image_pmap_schema" --file "${1}/image.json" ||
          die "IDP: Merged PMAP failed validation."
    fi
-fi
 
-msg "IDP: Description written to ${1}/image.json"
+   msg "IDP: Description written to ${1}/image.json"
+else
+   warn "IDP: No genimage.cfg, description not generated."
+fi
