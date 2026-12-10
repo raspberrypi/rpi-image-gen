@@ -150,16 +150,10 @@ layer_vars() {
       _lvars+=( "LAYER_DOTD=${stempath}.d" )
    fi
 
-   # Private executables
-   local dir dirs=()
-   for dir in "${stempath}.d/self/${DEB_BUILD_GNU_TYPE:-}/bin" "${stempath}.d/self/host/bin"; do
-      [[ -d $dir ]] && dirs+=("$dir") || true
-   done
-   if (( ${#dirs[@]} )); then
-      local selfpath
-      selfpath=$(IFS=:; echo "${dirs[*]}")
-      _lvars+=( "PATH=${selfpath}:${PATH}" )
-   fi
+   # Private executables, then those the layer's dependencies provide.
+   local path
+   path=$(layer_hook_path "$PLAN" "${layer}-${version}") || die "runner: ${layer}: hook path"
+   [[ -n $path ]] && _lvars+=( "PATH=${path}:${PATH}" ) || true
 }
 
 

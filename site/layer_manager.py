@@ -65,6 +65,8 @@ class LayerManager:
         # typed trait) - a separate dict from provider_index, which only
         # ever tracks membership/attribution, never a value.
         self.trait_values: Dict[str, str] = {}
+        # each layer's dependencies for this build scope: static and conditional deps in build order
+        self.resolved_deps: Dict[str, List[str]] = {}
         self.generated_root: Optional[Path] = None
         self.load_errors: Dict[str, str] = {}
         self.pending_generators: Dict[Tuple[str, str], tuple] = {}  # (layer_name, version) -> (cmd, input, output)
@@ -432,6 +434,11 @@ class LayerManager:
             return []
         return list(layer_info['depends'])
 
+    def get_resolved_dependencies(self, layer_name: str) -> List[Tuple[str, str]]:
+        """Get a layer's dependencies as resolved by the last get_build_order(),
+        as (name, version) keys."""
+        return [self._resolve_key(dep) for dep in self.resolved_deps.get(layer_name, [])]
+
     def get_reverse_dependencies(self, target_layer: str) -> List[str]:
         """Get hard reverse deps"""
         reverse_deps = []
@@ -606,6 +613,7 @@ class LayerManager:
         # will not fire, since provider_index isn't rebuilt until after this pass.
         import conditions as _cond
         order_len_before = len(build_order)
+        applied: Dict[str, List[str]] = {}
         for layer_name in list(build_order):
             layer_info = self.get_layer_info(layer_name)
             if not layer_info:
@@ -621,6 +629,7 @@ class LayerManager:
                     raise ValueError(
                         f"Layer '{layer_name}' conditional dependency '{dep_name}' not found"
                     )
+                applied.setdefault(layer_name, []).append(dep_name)
                 # Insert dep and its transitive deps immediately before their requirer.
                 before = len(build_order)
                 add_layer_and_deps(dep_name)
@@ -639,6 +648,11 @@ class LayerManager:
 
         # Validate that all required providers are satisfied by the build order
         self._validate_provider_requirements(build_order)
+
+        self.resolved_deps = {}
+        for name in build_order:
+            deps = self.get_dependencies(name) + applied.get(name, [])
+            self.resolved_deps[name] = [dep for dep in build_order if dep in deps]
 
         return build_order
 

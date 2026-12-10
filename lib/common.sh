@@ -335,68 +335,119 @@ export -f synth_layer_post
 # config, eg for an overlay it ships.
 mmdebstrap_layer_paths() {
    python3 -c '
-import sys, pathlib, yaml
-for raw in pathlib.Path(sys.argv[1]).read_text().splitlines():
-    if not raw or raw.startswith("#"):
-        continue
-    parts = raw.split(":", 5)
-    if len(parts) != 6 or not parts[0] or not parts[3]:
-        continue
-    layer, version, static, resolved, uuid, workdir = parts
-    try:
-        data = yaml.safe_load(open(resolved, "rb"))
-    except Exception as e:
-        print(f"{resolved}: {e}", file=sys.stderr)
-        sys.exit(2)
-    if isinstance(data, dict) and data.get("mmdebstrap"):
-        print(resolved)
+import json, sys
+with open(sys.argv[1], encoding="utf-8") as fh:
+    plan = json.load(fh)
+for layer in plan["layers"]:
+    if layer["mmdebstrap"]:
+        print(layer["resolved"])
 ' "$1"
 }
 export -f mmdebstrap_layer_paths
 
 
-# foreach_layer_in_plan: calls callback once per layer in plan order:
+# foreach_layer_in_plan: calls callback once per layer, in build order.
 # Expects: callback layer version stempath resolved workdir uuid [extra args]
-# stempath and workdir are already resolved (map_path) to real paths -
-# callbacks never need to know either can be a tagged spec. resolved is
-# passed as-is, matching mmdebstrap_layer_paths's own output, for callers
-# doing mmset-style lookups against it.
-# Uses the caller's own $PLAN when in scope (bin/runner's own calls), else
-# derives it.
+# Reads the per-layer metafiles generated from the plan.
+# Uses the caller's own $PLAN when in scope, else derives it.
+# stempath and workdir are already resolved to real paths. resolved is
+# passed as-is.
 foreach_layer_in_plan() {
    local _callback=${1:?"foreach_layer_in_plan: callback required"}; shift
    local _plan=${PLAN:-${IGconf_sys_bootstrapdir:?"foreach_layer_in_plan: IGconf_sys_bootstrapdir not set"}/layer.plan}
-   local _layer _version _static _resolved _workdir _uuid _stempath
+   local _dir="${_plan}.d" _entry _line
+   local -a _entries
+   local -A _field
 
    [[ -f $_plan ]] || return 0
-   local -a _lines
-   mapfile -t _lines < "$_plan"
+   [[ -f ${_dir}/order ]] || die "foreach_layer_in_plan: ${_dir}/order missing"
+   mapfile -t _entries < "${_dir}/order"
 
-   local _line
-   for _line in "${_lines[@]}"; do
-      IFS=: read -r _layer _version _static _resolved _uuid _workdir <<< "$_line"
-      [[ -n $_layer && $_layer != \#* ]] || continue
-      _stempath="$(map_path "${_static%.yaml}")"
-      "$_callback" "$_layer" "$_version" "$_stempath" "$_resolved" "$(map_path "$_workdir")" \
-         "$_uuid" "$@"
+   for _entry in "${_entries[@]}"; do
+      [[ -f ${_dir}/${_entry}.meta ]] || die "missing metafile for ${_dir}/${_entry}"
+      _field=()
+      while IFS= read -r _line; do
+         _field[${_line%%=*}]=${_line#*=}
+      done < "${_dir}/${_entry}.meta"
+      "$_callback" \
+         "${_field[NAME]}" \
+         "${_field[VERSION]}" \
+         "$(map_path "${_field[SOURCESTEM]}")" \
+         "${_field[RESOLVED]}" \
+         "$(map_path "${_field[WORKDIR]}")" \
+         "${_field[UUID]}" \
+         "$@"
    done
 }
 export -f foreach_layer_in_plan
 
 
-# prepend_layer_paths: foreach_layer_in_plan callback. Puts a layer's host
-# executables at the front of PATH:
-#   <stempath>.d/$DEB_BUILD_GNU_TYPE/bin   (built for this machine)
-#   <stempath>.d/host/bin                  (any machine)
-# in that order. Called in plan order, so a later layer's executables resolve
-# ahead of an earlier one, and every layer's before the system's.
-prepend_layer_paths() {
-   local _layer=$1 _stempath=$3 _dir
-   for _dir in "${_stempath}.d/host/bin" "${_stempath}.d/${DEB_BUILD_GNU_TYPE:?}/bin"; do
-      [[ -d $_dir ]] || continue
-      PATH="${_dir}:${PATH}"
-      msg "PATH: ${_layer} ${_dir}"
+# plan_field: prints one field of a plan entry's metafile.
+# $1 = plan
+# $2 = entry, <name>-<version>
+# $3 = field, eg SOURCESTEM
+plan_field() {
+   local _file="${1}.d/${2}.meta" _line
+
+   [[ -f $_file ]] || die "missing metafile: $_file"
+
+   # Each line is key=value, print value of first matching
+   while IFS= read -r _line; do
+      [[ $_line == "${3}="* ]] && { printf '%s\n' "${_line#*=}"; return 0; }
+   done < "$_file"
+
+   return 1
+}
+export -f plan_field
+
+
+# exec_path: prints the executable directories under each base that exist
+exec_path() {
+   local _base _dir _path=
+
+   for _base in "$@"; do
+      for _dir in "${_base}/${DEB_BUILD_GNU_TYPE:?}/bin" "${_base}/host/bin"; do
+         [[ -d $_dir ]] && _path+="${_path:+:}${_dir}"
+      done
    done
+   printf '%s\n' "$_path"
+}
+export -f exec_path
+
+
+# layer_hook_path: print the PATH directories a plan entry's hooks run with
+# $1 = plan
+# $2 = entry, <name>-<version>
+layer_hook_path() {
+   local _stempath _deps _dep
+   local -a _bases
+
+   # Its own
+   _stempath=$(plan_field "$1" "$2" SOURCESTEM) || return 1
+   _bases=("$(map_path "$_stempath").d/self")
+
+   # Its dependencies
+   _deps=$(plan_field "$1" "$2" REQUIRES) || return 1
+   for _dep in $_deps; do
+      _stempath=$(plan_field "$1" "$_dep" SOURCESTEM) || return 1
+      _bases+=("$(map_path "$_stempath").d/consumer")
+   done
+
+   exec_path "${_bases[@]}"
+}
+export -f layer_hook_path
+
+
+# prepend_layer_paths: foreach_layer_in_plan callback. Puts a layer's host
+# executables, those under <stempath>.d, at the front of PATH. Called in plan
+# order, so a later layer's executables resolve ahead of an earlier one, and
+# every layer's before the system's.
+prepend_layer_paths() {
+   local _path
+
+   # $1 is the layer name, $3 its stempath
+   _path=$(exec_path "${3}.d") || die "prepend_layer_paths: ${1}"
+   [[ -n $_path ]] && PATH="${_path}:${PATH}" || true
 }
 export -f prepend_layer_paths
 
