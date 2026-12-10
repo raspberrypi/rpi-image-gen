@@ -5,6 +5,7 @@
 #  boot partition, and a root partition that can be ext4 or btrfs.
 # X-Env-Layer-Version: 2.5.0
 # X-Env-Layer-Requires: image-base,rpi-storage-binder
+# X-Env-Layer-AfterProvider: device
 # X-Env-Layer-Provides: image
 #
 # X-Env-VarPrefix: image
