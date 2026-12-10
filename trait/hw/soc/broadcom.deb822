@@ -31,7 +31,7 @@ X-Env-Trait-bcm2837-Triggers:
 X-Env-Trait-bcm2835-Desc: Broadcom BCM2835 - Raspberry Pi 1 / Zero 1 (single ARM11, ARMv6)
 X-Env-Trait-bcm2835-Valid: bool
 X-Env-Trait-bcm2835-Triggers:
- when=y set (hw:uarch:arm11)=y
+ when=y set (hw:uarch:arm1176jzf-s)=y
  when=y set (hw:exec:kernel:aarch32)=y
  when=y set (hw:exec:user:aarch32)=y
 
