@@ -1,0 +1,16 @@
+X-Env-Trait-family4-Desc: Raspberry Pi Generation 4 family
+X-Env-Trait-family4-Valid: bool
+X-Env-Trait-family4-Triggers:
+ when=y set (hw:soc:bcm2711)=y
+ when=y set (hw:eeprom:rpi)=y
+ when=y set (boot:gpt)=y
+ when=y set (boot:rpi:dtbootpartn)=y
+ when=y set (boot:rpi:vc-firmware)=y
+
+X-Env-Trait-family5-Desc: Raspberry Pi Generation 5 family
+X-Env-Trait-family5-Valid: bool
+X-Env-Trait-family5-Triggers:
+ when=y set (hw:soc:bcm2712)=y
+ when=y set (hw:eeprom:rpi)=y
+ when=y set (boot:gpt)=y
+ when=y set (boot:rpi:dtbootpartn)=y
