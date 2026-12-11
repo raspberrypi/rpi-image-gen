@@ -5,6 +5,7 @@
 #  boot/system redundancy, and a shared persistent data partition.
 # X-Env-Layer-Version: 7.0.0
 # X-Env-Layer-Requires: image-base,device-base,rpi-ab-slot-mapper,systemd-min,slot-state
+# X-Env-Layer-AfterProvider: device
 # X-Env-Layer-Provides: image,boot:slotted
 #
 # X-Env-VarRequires: IGconf_device_storage_type,IGconf_device_class
