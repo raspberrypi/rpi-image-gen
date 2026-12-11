@@ -6,6 +6,7 @@ X-Env-Trait-family4-Triggers:
  when=y set (boot:gpt)=y
  when=y set (boot:rpi:dtbootpartn)=y
  when=y set (boot:rpi:vc-firmware)=y
+ when=y set (boot:rpi:signable)=y
 
 X-Env-Trait-family5-Desc: Raspberry Pi Generation 5 family
 X-Env-Trait-family5-Valid: bool
@@ -14,3 +15,4 @@ X-Env-Trait-family5-Triggers:
  when=y set (hw:eeprom:rpi)=y
  when=y set (boot:gpt)=y
  when=y set (boot:rpi:dtbootpartn)=y
+ when=y set (boot:rpi:signable)=y

@@ -3,3 +3,8 @@ X-Env-Trait-vc-firmware-Valid: bool
 
 X-Env-Trait-dtbootpartn-Desc: Bootloader propagates a valid (non-zero) boot partition number via Device Tree
 X-Env-Trait-dtbootpartn-Valid: bool
+
+X-Env-Trait-signable-Desc: Bootloader supports cryptographic signature verification of boot artefacts
+X-Env-Trait-signable-Valid: bool
+X-Env-Trait-signable-Triggers:
+ when=y set (boot:signable)=y
