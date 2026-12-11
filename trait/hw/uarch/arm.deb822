@@ -1,3 +1,8 @@
+X-Env-Trait-arm1176jzf-s-Desc: ARM1176JZF-S microarchitecture
+X-Env-Trait-arm1176jzf-s-Valid: bool
+X-Env-Trait-arm1176jzf-s-Triggers:
+ when=y set (hw:isa:armv6zk)=y
+
 X-Env-Trait-cortex-a76-Desc: ARM Cortex-A76 microarchitecture
 X-Env-Trait-cortex-a76-Valid: bool
 X-Env-Trait-cortex-a76-Triggers: when=y set (hw:isa:armv8)=y
