@@ -4,6 +4,7 @@
 # X-Env-Layer-Desc: Raspberry Pi v6 kernel
 # X-Env-Layer-Version: 1.0.0
 # X-Env-Layer-Requires: rpi-linux-base
+# X-Env-Layer-RequiresProvider: hw:device:rpi,hw:isa:armv6
 # X-Env-Layer-AfterProvider: debian-base
 # METAEND
 ---
