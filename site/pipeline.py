@@ -209,12 +209,24 @@ def _write_layer_plan(path: str, build_order: List[str], manager: LayerManager) 
     # workdir is a WORKROOT: tag, not ${WORKDIR}'s "${@WORKROOT}/..." anchor
     # form - @WORKROOT may need real shell evaluation this process can't do;
     # bash resolves the tag via map_path, same as DEVICE_ASSET/IMAGE_ASSET.
+    # hookpath goes ahead of PATH for the layer's own hooks: its self
+    # executables, then the consumer executables of the layers it directly
+    # requires, a later dependency's first.
     try:
+        build_gnu_type = os.environ["DEB_BUILD_GNU_TYPE"]
         layers = []
         for layer in build_order:
             key = manager._resolve_key(layer)
             info = manager.get_layer_info(layer)
             resolved = manager.layer_files.get(key, "")
+            deps = manager.get_resolved_dependencies(layer)
+            hookpath = []
+            for owner, sub in [(key, "self")] + [(dep, "consumer") for dep in reversed(deps)]:
+                dotd = f"{manager._layer_stempath(layer, key=owner)}.d"
+                for machine in (f"host/{build_gnu_type}", "host"):
+                    candidate = f"{dotd}/{sub}/{machine}/bin"
+                    if os.path.isdir(candidate):
+                        hookpath.append(candidate)
             metadata = {
                 XEnv.layer_name(): info["name"],
                 XEnv.layer_version(): info["version"],
@@ -230,10 +242,12 @@ def _write_layer_plan(path: str, build_order: List[str], manager: LayerManager) 
             }
             layers.append({
                 "source": manager.layer_source_files.get(key, ""),
+                "stempath": str(manager._layer_stempath(layer, key)),
                 "resolved": resolved,
                 "workdir": f"WORKROOT:{info['workdir_suffix']}",
                 "uuid": info["uuid"],
                 "mmdebstrap": _has_mmdebstrap(resolved),
+                "hookpath": hookpath,
                 "metadata": metadata,
             })
         with open(path, "w", encoding="utf-8") as handle:

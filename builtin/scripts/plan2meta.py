@@ -28,7 +28,7 @@ for layer in plan["layers"]:
         "NAME": metadata["X-Env-Layer-Name"],
         "VERSION": metadata["X-Env-Layer-Version"],
         "SOURCE": layer["source"],
-        "SOURCESTEM": layer["source"].removesuffix(".yaml"),
+        "SOURCESTEM": layer["stempath"],
         "RESOLVED": layer["resolved"],
         "WORKDIR": layer["workdir"],
         "UUID": layer["uuid"],
@@ -37,6 +37,7 @@ for layer in plan["layers"]:
         ),
     }
     entry = f"{fields['NAME']}-{fields['VERSION']}"
+    fields["HOOKPATH"] = ":".join(layer["hookpath"])
     lines = []
     for key, value in fields.items():
         if "\n" in value:

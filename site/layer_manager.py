@@ -904,17 +904,19 @@ class LayerManager:
     # Compat spellings of customize.overlay, checked only for that phase.
     CUSTOMIZE_OVERLAY_COMPAT = ('rootfs-overlay', 'overlay')
 
-    def _layer_assetdir(self, layer_name: str, key=None):
-        layer_path = self.layer_files.get(key if key is not None else self._resolve_key(layer_name))
+    def _layer_stempath(self, layer_name: str, key=None):
+        """A layer's source file without its suffix. Its <stem>.d sits beside it."""
+        layer_path = self.layer_source_files.get(key if key is not None else self._resolve_key(layer_name))
         if not layer_path:
             return None
-        return Path(layer_path).parent / f'{Path(layer_path).stem}.d'
+        return Path(layer_path).with_suffix('')
 
     def _get_phase_content(self, layer_name: str, key=None) -> list:
         """Per-phase overlay/hooks a layer ships under its <stem>.d/."""
-        assetdir = self._layer_assetdir(layer_name, key)
-        if not assetdir:
+        stempath = self._layer_stempath(layer_name, key)
+        if not stempath:
             return []
+        assetdir = Path(f'{stempath}.d')
         hooksdir = assetdir / 'hooks'
         latedir = hooksdir / 'late'
         content = []
