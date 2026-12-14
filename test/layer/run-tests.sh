@@ -959,6 +959,7 @@ cleanup_env
 # test-env-var-deps requires test-basic (valid-basic.yaml), arm64-toolchain and
 # debian-packages, built in that order. Its hooks get its own self executables,
 # then its dependencies' consumer executables, a later dependency's first.
+# A layer's global executables are only in its globalpath.
 test_hookpath() {
     local dir rc expect
     dir=$(readlink -f "$(mktemp -d)")
@@ -966,7 +967,8 @@ test_hookpath() {
     cp "$PIPELINE_LAYER_DIR"/{valid-basic,arm64-toolchain,debian-packages,test-env-var-deps}.yaml "$dir"/
     mkdir -p "$dir"/test-env-var-deps.d/self/host/bin \
              "$dir"/valid-basic.d/consumer/host/bin \
-             "$dir"/debian-packages.d/consumer/host/bin
+             "$dir"/debian-packages.d/consumer/host/bin \
+             "$dir"/debian-packages.d/host/bin
     make_pipeline_env "$dir/env" ARCH=arm64 DISTRO=debian
 
     expect="$dir/test-env-var-deps.d/self/host/bin"
@@ -976,7 +978,8 @@ test_hookpath() {
     ig pipeline --env-in "$dir/env" --layers test-env-var-deps --path "$dir" \
         --env-out "$dir/env.out" --plan-out "$dir/plan" >/dev/null &&
     "$IGTOP/builtin/scripts/plan2meta.py" "$dir/plan" "$dir/plan.d" &&
-    grep -qx "HOOKPATH=$expect" "$dir/plan.d/test-env-var-deps-1.0.0.meta"
+    grep -qx "HOOKPATH=$expect" "$dir/plan.d/test-env-var-deps-1.0.0.meta" &&
+    grep -qx "GLOBALPATH=$dir/debian-packages.d/host/bin" "$dir/plan.d/debian-packages-1.0.0.meta"
     rc=$?
 
     rm -rf "$dir"

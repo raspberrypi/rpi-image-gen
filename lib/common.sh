@@ -401,52 +401,13 @@ plan_field() {
 export -f plan_field
 
 
-# exec_path: prints the executable directories under each base that exist
-exec_path() {
-   local _base _dir _path=
-
-   for _base in "$@"; do
-      for _dir in "${_base}/${DEB_BUILD_GNU_TYPE:?}/bin" "${_base}/host/bin"; do
-         [[ -d $_dir ]] && _path+="${_path:+:}${_dir}"
-      done
-   done
-   printf '%s\n' "$_path"
-}
-export -f exec_path
-
-
-# layer_hook_path: print the PATH directories a plan entry's hooks run with
-# $1 = plan
-# $2 = entry, <name>-<version>
-layer_hook_path() {
-   local _stempath _deps _dep
-   local -a _bases
-
-   # Its own
-   _stempath=$(plan_field "$1" "$2" SOURCESTEM) || return 1
-   _bases=("$(map_path "$_stempath").d/self")
-
-   # Its dependencies
-   _deps=$(plan_field "$1" "$2" REQUIRES) || return 1
-   for _dep in $_deps; do
-      _stempath=$(plan_field "$1" "$_dep" SOURCESTEM) || return 1
-      _bases+=("$(map_path "$_stempath").d/consumer")
-   done
-
-   exec_path "${_bases[@]}"
-}
-export -f layer_hook_path
-
-
-# prepend_layer_paths: foreach_layer_in_plan callback. Puts a layer's host
-# executables, those under <stempath>.d, at the front of PATH. Called in plan
-# order, so a later layer's executables resolve ahead of an earlier one, and
-# every layer's before the system's.
+# prepend_layer_paths: Puts a layer's global executables at the front of PATH
+# $1 = layer name
+# $2 = layer version
 prepend_layer_paths() {
    local _path
 
-   # $1 is the layer name, $3 its stempath
-   _path=$(exec_path "${3}.d") || die "prepend_layer_paths: ${1}"
+   _path=$(plan_field "$PLAN" "${1}-${2}" GLOBALPATH) || die "prepend_layer_paths: ${1}"
    [[ -n $_path ]] && PATH="${_path}:${PATH}" || true
 }
 export -f prepend_layer_paths

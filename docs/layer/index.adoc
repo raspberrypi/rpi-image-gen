@@ -69,10 +69,10 @@ The same two directories under `<layer-stem>.d/self/` are prepended to `PATH` fo
 
 The same two directories under `<layer-stem>.d/consumer/` are prepended to `PATH` for the standalone hooks of layers that directly Require the layer. YAML hooks can't use them.
 
-In a hook's `PATH`, a layer's own `self/` directories take precedence over its dependencies' `consumer/` directories, and an earlier dependency in the build order takes precedence over a later one. For example, if layer `app` Requires `base` and `tools`, and `base` is earlier in the build order, `app`'s hooks run with:
+In a hook's `PATH`, the layer's own `self/` directories come first, then its dependencies' `consumer/` directories (later in the build order first), then the global ones. For example, if layer `app` Requires `base` and `tools`, and `base` is earlier in the build order, `app`'s hooks run with:
 
 ----
-PATH=app.d/self/host/bin:base.d/consumer/host/bin:tools.d/consumer/host/bin:<rest of PATH>
+PATH=app.d/self/host/bin:tools.d/consumer/host/bin:base.d/consumer/host/bin:<rest of PATH>
 ----
 
 [[for]]

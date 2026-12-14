@@ -38,6 +38,7 @@ for layer in plan["layers"]:
     }
     entry = f"{fields['NAME']}-{fields['VERSION']}"
     fields["HOOKPATH"] = ":".join(layer["hookpath"])
+    fields["GLOBALPATH"] = ":".join(layer["globalpath"])
     lines = []
     for key, value in fields.items():
         if "\n" in value:

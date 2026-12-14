@@ -203,30 +203,30 @@ def _log_providers(manager: LayerManager, build_order: List[str]) -> None:
 
 
 def _write_layer_plan(path: str, build_order: List[str], manager: LayerManager) -> None:
-    # JSON. layers holds one entry per layer, in build order: the fields the
-    # engine derives, then the layer's X-Env-Layer-* fields as the engine
-    # uses them, defaults applied, whether declared or not.
-    # workdir is a WORKROOT: tag, not ${WORKDIR}'s "${@WORKROOT}/..." anchor
-    # form - @WORKROOT may need real shell evaluation this process can't do;
-    # bash resolves the tag via map_path, same as DEVICE_ASSET/IMAGE_ASSET.
-    # hookpath goes ahead of PATH for the layer's own hooks: its self
-    # executables, then the consumer executables of the layers it directly
-    # requires, a later dependency's first.
+    # One entry per layer in build order - used by consumers to establish information
+    # about the build, eg layers, dependencies, paths, etc.
     try:
         build_gnu_type = os.environ["DEB_BUILD_GNU_TYPE"]
+
+        # Existing bin directories under a layer's <stem>.d/<sub>
+        def bin_dirs(key, sub=""):
+            dotd = f"{manager._layer_stempath(None, key)}.d"
+            found = []
+            for host in (os.path.join("host", build_gnu_type), "host"):
+                bindir = os.path.join(dotd, sub, host, "bin")
+                if os.path.isdir(bindir):
+                    found.append(bindir)
+            return found
+
         layers = []
         for layer in build_order:
             key = manager._resolve_key(layer)
             info = manager.get_layer_info(layer)
             resolved = manager.layer_files.get(key, "")
             deps = manager.get_resolved_dependencies(layer)
-            hookpath = []
-            for owner, sub in [(key, "self")] + [(dep, "consumer") for dep in reversed(deps)]:
-                dotd = f"{manager._layer_stempath(layer, key=owner)}.d"
-                for machine in (f"host/{build_gnu_type}", "host"):
-                    candidate = f"{dotd}/{sub}/{machine}/bin"
-                    if os.path.isdir(candidate):
-                        hookpath.append(candidate)
+            hookpath = bin_dirs(key, "self")
+            for dep in reversed(deps):
+                hookpath += bin_dirs(dep, "consumer")
             metadata = {
                 XEnv.layer_name(): info["name"],
                 XEnv.layer_version(): info["version"],
@@ -248,6 +248,7 @@ def _write_layer_plan(path: str, build_order: List[str], manager: LayerManager) 
                 "uuid": info["uuid"],
                 "mmdebstrap": _has_mmdebstrap(resolved),
                 "hookpath": hookpath,
+                "globalpath": bin_dirs(key),
                 "metadata": metadata,
             })
         with open(path, "w", encoding="utf-8") as handle:
