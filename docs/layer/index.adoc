@@ -87,6 +87,8 @@ Either location may instead name a major version of the target: `<target>@X/` ap
 
 Of a layer's files with the same name, one in `<target>@X/` wins over one in `<target>/`, and at the same level a work directory file replaces a static one. An empty file therefore disables a static file of the same name. Each layer's files are processed in lexicographic order, so numbered names (eg `50-slot`) controls where each one applies. All layers are processed in build plan order.
 
+A layer's files are processed with its own hook `PATH`, so commands they run can use the layer's own `self/` executables and its dependencies' `consumer/` ones, as well as the global ones.
+
 == X-Env Metadata
 Layers use a custom X-Env metadata schema that strictly follows the DEB822 format (https://repolib.readthedocs.io/en/latest/deb822-format.html) embedded within YAML comment blocks. The metadata is delimited by `# METABEGIN` and `# METAEND` markers and parsed using the standard `python3-debian` DEB822 parser. By using metadata fields a layer can define attributes, dependencies, and configuration variables. The metadata is parsed separately from the standard YAML content.
 

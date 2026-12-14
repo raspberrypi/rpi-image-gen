@@ -473,7 +473,10 @@ _foreach_dropin_layer() {
 
    mapfile -t _names < <(printf '%s\n' "${!_files[@]}" | LC_ALL=C sort)
    for _name in "${_names[@]}"; do
-      "$_callback" "${_files[$_name]}" "$_layer" "$_version" "$@"
+      msg "dropin: ${_layer} ${_version}: call ${_callback} ${_files[$_name]}"
+      # Call with the providing layer's own HOOKPATH (in scope)
+      PATH="${_field[HOOKPATH]:+${_field[HOOKPATH]}:}${PATH}" \
+         "$_callback" "${_files[$_name]}" "$_layer" "$_version" "$@"
    done
 }
 export -f _foreach_dropin_layer
