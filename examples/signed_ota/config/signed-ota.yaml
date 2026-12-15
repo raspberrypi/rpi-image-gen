@@ -13,7 +13,7 @@ layer:
   - rpi-connect-lite
 
 trait:
-  boot:signed: true
+  boot:verified: true
 
 image:
   name: signed-ota

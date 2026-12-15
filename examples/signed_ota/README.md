@@ -1,6 +1,6 @@
 Build an A/B image with signed boot slots, for devices running secure boot.
 
-Enabling trait `boot:signed` and populating variable `rpibootimg.signcmd` are
+Enabling trait `boot:verified` and populating variable `rpibootimg.signcmd` are
 the only changes needed. `image-rota` signs each boot slot (`boot.img`), with a
 detached signature `boot.sig` beside it.
 

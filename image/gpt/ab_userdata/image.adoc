@@ -26,6 +26,10 @@ The persistent mount point is set by `IGconf_image_persistent_dir` (default `/pe
 
 State on the persistent partition is handled by layer `slot-state`.
 
+== dm-verity
+
+An erofs system root is always protected by `dm-verity`: the hash tree is part of the system image and each block is subject to integrity verification. Its authenticity is only assured when the boot image is signed.
+
 
 == Slot Selection (run-time)
 
