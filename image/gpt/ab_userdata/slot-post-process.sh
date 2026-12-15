@@ -17,7 +17,7 @@ EOF
             ;;
          erofs)
             cat << EOF > $IMAGEMOUNTPATH/etc/fstab
-/dev/disk/by-slot/active/system /              erofs defaults 0 0
+/dev/mapper/root                /              erofs ro 0 0
 EOF
             ;;
       esac

@@ -23,14 +23,18 @@ VERITY_ARGS_SYSTEM="\
  --hash-block-size ${IGconf_linux_page_size:-4096} \
  --hash sha256 \
  --uuid ${VERITY_UUID} \
- --salt ${VERITY_SALT} \
- --root-hash-file ${IGconf_image_outputdir}/system.roothash"
+ --salt ${VERITY_SALT}"
 
 
 # erofs is read-only: the kernel must not ask for an fsck
 if [[ $IGconf_image_rootfs_type == erofs ]]; then
    mkdir -p "$LAYER_WORKDIR/for/linux-base/cmdline.d"
    echo '-fsck.repair=*' > "$LAYER_WORKDIR/for/linux-base/cmdline.d/60-fsck"
+   # boot.img's exec-pre adds roothash= and the hash offset
+   echo '-root=* root=/dev/mapper/root' \
+      'systemd.verity_root_data=/dev/disk/by-slot/active/system' \
+      'systemd.verity_root_hash=/dev/disk/by-slot/active/system' \
+      > "$LAYER_WORKDIR/for/linux-base/cmdline.d/55-verity"
 fi
 
 
