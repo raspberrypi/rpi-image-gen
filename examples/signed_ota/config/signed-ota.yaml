@@ -12,7 +12,12 @@ layer:
   - rpi-connect-ota
   - rpi-connect-lite
 
+trait:
+  boot:signed: true
+
 image:
   name: signed-ota
   pmap: crypt
-  bootsign_cmd: ${@SRCROOT}/sign
+
+rpibootimg:
+  signcmd: ${@SRCROOT}/sign

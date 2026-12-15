@@ -35,8 +35,8 @@ add() {
 sign_payload() {
    local payload=$1 sig=$2
 
-   if [ -z "${IGconf_image_bootsign_cmd:-}" ]; then
-      warn "no bootsign cmd, ${payload##*/} unsigned"
+   if [ -z "${IGconf_rpibootimg_signcmd:-}" ]; then
+      warn "no signcmd, ${payload##*/} unsigned"
       return 1
    fi
 
@@ -62,10 +62,10 @@ sign_payload() {
       ${IGconf_device_class:+IGconf_device_class="$IGconf_device_class"} \
       ${IGconf_device_variant:+IGconf_device_variant="$IGconf_device_variant"} \
       ${IGconf_device_storage_type:+IGconf_device_storage_type="$IGconf_device_storage_type"} \
-      "$IGconf_image_bootsign_cmd" "$payload" "$(stat -c %s "$payload")" "$sig" ||
-      die "$IGconf_image_bootsign_cmd failed"
+      "$IGconf_rpibootimg_signcmd" "$payload" "$(stat -c %s "$payload")" "$sig" ||
+      die "$IGconf_rpibootimg_signcmd failed"
 
-   [[ -s $sig ]] || die "$IGconf_image_bootsign_cmd produced no $sig"
+   [[ -s $sig ]] || die "$IGconf_rpibootimg_signcmd produced no $sig"
    msg "signed ${payload##*/} -> ${sig##*/}"
 }
 

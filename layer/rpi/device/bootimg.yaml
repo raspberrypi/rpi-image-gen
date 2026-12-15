@@ -1,0 +1,19 @@
+# METABEGIN
+# X-Env-Layer-Name: rpi-bootimg
+# X-Env-Layer-Category: security
+# X-Env-Layer-Desc: Raspberry Pi boot image (boot.img) tooling
+# X-Env-Layer-Version: 1.0.0
+#
+# X-Env-VarPrefix: rpibootimg
+#
+# X-Env-Var-signcmd:
+# X-Env-Var-signcmd-Desc: Command producing a detached signature for a boot
+#  image.
+# X-Env-Var-signcmd-Required: n
+# X-Env-Var-signcmd-Valid: string
+# X-Env-Var-signcmd-Set: n
+# X-Env-Var-signcmd-Conflicts:
+#  has('boot:signed') and IGconf_rpibootimg_signcmd == ''
+#  not has('boot:signed') and IGconf_rpibootimg_signcmd != ''
+# METAEND
+---
