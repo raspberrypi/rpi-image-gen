@@ -7,3 +7,24 @@ Any layer may provide genimage configs in its `cfg.d` drop-in directory for this
 genimage runs once for each config: first the drop-ins, in layer order and then lexicographically by file name, then each file in the image output directory whose name contains `genimage` and ends in `.cfg`, lexicographically by file name - for example `05genimage-recovery.cfg`, `10genimage-full.cfg`, then `genimage.cfg`.
 
 Each run uses the target filesystem (`IGconf_target_path`) as its `--rootpath`, and the image output directory (`IGconf_image_outputdir`) as its `--inputpath` and `--outputpath` arguments. genimage runs after every layer's normal `image` hooks, so a config can use an image that any `image` hook produced or that earlier genimage config created.
+
+Requesting image generation from `image-genimage` via drop-in means the genimage drop-in fragment can utilise programs supplied by another layer, provided it's a dependency of the layer that supplied the fragment. For example, a genimage drop-in config can support `exec-pre` and `exec-post` commands calling a utility provided by a dependency, because it automatically runs the invocation with the hook `PATH` of the layer that provided the config. The utility can live in one layer's `consumer/` directory and a layer that `X-Env-Layer-Requires` it can call it from its genimage config. No extra glue is required.
+
+Any genimage configs in the image output directory only run with `image-genimage`'s own `PATH` (ie they are not processed as drop-ins).
+
+== Example
+
+A layer that uses `X-Env-Layer-Requires` to depend on another that ships `mytool` in its `consumer/host/bin/` can provide `<layer-stem>.d/for/image-genimage/cfg.d/50-firmware.cfg`:
+
+----
+image firmware.vfat {
+   exec-pre = "mytool"
+   vfat {
+      label = "FIRMWARE"
+   }
+   size = 256M
+   mountpoint = "/boot/firmware"
+}
+----
+
+genimage writes `firmware.vfat` to the image output directory.
