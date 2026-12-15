@@ -3,8 +3,8 @@
 # X-Env-Layer-Category: example
 # X-Env-Layer-Desc: Raspberry Pi OS style image layout with MBR, vfat
 #  boot partition, and an ext4 root partition.
-# X-Env-Layer-Version: 1.0.1
-# X-Env-Layer-Requires: image-base
+# X-Env-Layer-Version: 1.1.0
+# X-Env-Layer-Requires: image-base,image-genimage
 # X-Env-Layer-Provides: image
 #
 # X-Env-VarPrefix: image

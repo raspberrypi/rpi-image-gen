@@ -898,7 +898,7 @@ class LayerManager:
 
     # Phases bin/runner invokes, in the order they run.
     PHASES = ('prebuild', 'setup', 'extract', 'essential', 'customize',
-              'cleanup', 'postbuild', 'sbom', 'preimage', 'postimage',
+              'cleanup', 'postbuild', 'sbom', 'preimage', 'image', 'postimage',
               'finalize', 'deploy')
 
     # Compat spellings of customize.overlay, checked only for that phase.

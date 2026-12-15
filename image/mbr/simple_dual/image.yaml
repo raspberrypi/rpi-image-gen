@@ -3,8 +3,8 @@
 # X-Env-Layer-Category: image
 # X-Env-Layer-Desc: Raspberry Pi OS style image layout with MBR, vfat
 #  boot partition, and a root partition that can be ext4 or btrfs.
-# X-Env-Layer-Version: 2.5.0
-# X-Env-Layer-Requires: image-base,rpi-storage-binder
+# X-Env-Layer-Version: 2.6.0
+# X-Env-Layer-Requires: image-base,image-genimage,rpi-storage-binder
 # X-Env-Layer-AfterProvider: device
 # X-Env-Layer-Provides: image
 #

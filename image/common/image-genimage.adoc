@@ -1,0 +1,9 @@
+= image-genimage
+
+== Configs
+
+Any layer may provide genimage configs in its `cfg.d` drop-in directory for this layer, ie static configs in `<layer-stem>.d/for/image-genimage/cfg.d/` and dynamic configs written at build time to `$LAYER_WORKDIR/for/image-genimage/cfg.d/`, no later than its `image` hooks. See _Drop-ins for Other Layers_ in the layer documentation for version-specific directories, precedence and ordering.
+
+genimage runs once for each config: first the drop-ins, in layer order and then lexicographically by file name, then each file in the image output directory whose name contains `genimage` and ends in `.cfg`, lexicographically by file name - for example `05genimage-recovery.cfg`, `10genimage-full.cfg`, then `genimage.cfg`.
+
+Each run uses the target filesystem (`IGconf_target_path`) as its `--rootpath`, and the image output directory (`IGconf_image_outputdir`) as its `--inputpath` and `--outputpath` arguments. genimage runs after every layer's normal `image` hooks, so a config can use an image that any `image` hook produced or that earlier genimage config created.

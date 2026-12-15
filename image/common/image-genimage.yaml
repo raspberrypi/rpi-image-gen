@@ -1,0 +1,17 @@
+# METABEGIN
+# X-Env-Layer-Name: image-genimage
+# X-Env-Layer-Category: image
+# X-Env-Layer-Desc: Creates images on the build host using genimage
+#  (https://github.com/pengutronix/genimage).
+# X-Env-Layer-Version: 1.0.0
+# X-Env-Layer-Sets: IG_ENABLE_HOST_GENIMAGE=y
+#
+# X-Env-VarPrefix: genimage
+#
+# X-Env-Var-loglevel: 1
+# X-Env-Var-loglevel-Desc: genimage log level. Higher is more verbose.
+# X-Env-Var-loglevel-Required: n
+# X-Env-Var-loglevel-Valid: int:0-3
+# X-Env-Var-loglevel-Set: y
+# METAEND
+---
