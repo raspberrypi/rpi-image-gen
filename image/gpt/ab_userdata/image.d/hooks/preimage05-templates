@@ -46,7 +46,9 @@ boot_partition=3
 EOF
 
 
-# Write genimage template
+# Write the genimage config as a drop-in for image-genimage
+cfgdir="$LAYER_WORKDIR/for/image-genimage/cfg.d"
+mkdir -p "$cfgdir"
 cat "$LAYER_DIR/genimage.cfg.in.$IGconf_image_rootfs_type" | sed \
    -e "s|<IMAGE_DIR>|$IGconf_image_outputdir|g" \
    -e "s|<IMAGE_NAME>|$IGconf_image_name|g" \
@@ -64,4 +66,4 @@ cat "$LAYER_DIR/genimage.cfg.in.$IGconf_image_rootfs_type" | sed \
    -e "s|<MKE2FS_DATA>|$MKE2FS_ARGS_DATA|g" \
    -e "s|<EROFS_SYSTEM>|$EROFS_ARGS_SYSTEM|g" \
    -e "s|<VERITY_SYSTEM>|$VERITY_ARGS_SYSTEM|g" \
-   > ${genimg_in}/genimage.cfg
+   > "${cfgdir}/genimage.cfg"
