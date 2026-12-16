@@ -22,7 +22,8 @@ if [ -f "$pmap" ]; then
       LUKS_CIPHER="$IGconf_device_luks2_cipher" \
       LUKS_KEYSIZE="$IGconf_device_luks2_keysize" \
       LUKS_HASH="$IGconf_device_luks2_hash" \
+      LUKS_SECTOR_SIZE="$IGconf_device_luks2_sector_size" \
    envsubst \
-      '${CRYPT_UUID} ${LUKS_CIPHER} ${LUKS_KEYSIZE} ${LUKS_HASH}' \
+      '${CRYPT_UUID} ${LUKS_CIPHER} ${LUKS_KEYSIZE} ${LUKS_HASH} ${LUKS_SECTOR_SIZE}' \
       < "$pmap" > "${IGconf_image_outputdir}/provisionmap.json"
 fi
