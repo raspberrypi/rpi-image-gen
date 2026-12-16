@@ -14,13 +14,16 @@
 # sign               Sign the image the hook is attached to ($IMAGEOUTFILE),
 #                    writing <stem>.sig beside it. For images served whole,
 #                    eg boot.img over rpiboot.
+# verity <vbmeta>    Add the dm-verity activation information in <vbmeta>, written
+#                    to $OUTPUTPATH by vbimg format, to cmdline.txt of the image
+#                    being created (needs vbimg).
 
 set -u
 
 warn() { echo "BOOTSIGN: $*" >&2; }
 die() { warn "$*"; exit 1; }
 msg() { echo "BOOTSIGN: $*"; }
-usage() { die "usage: bootimg ramdisk <payload> | bootimg sign"; }
+usage() { die "usage: bootimg ramdisk <payload> | bootimg sign | bootimg verity <vbmeta>"; }
 
 
 # Add a file to a FAT image
@@ -35,8 +38,8 @@ add() {
 sign_payload() {
    local payload=$1 sig=$2
 
-   if [ -z "${IGconf_image_bootsign_cmd:-}" ]; then
-      warn "no bootsign cmd, ${payload##*/} unsigned"
+   if [ -z "${IGconf_rpibootimg_signcmd:-}" ]; then
+      warn "no signcmd, ${payload##*/} unsigned"
       return 1
    fi
 
@@ -62,10 +65,10 @@ sign_payload() {
       ${IGconf_device_class:+IGconf_device_class="$IGconf_device_class"} \
       ${IGconf_device_variant:+IGconf_device_variant="$IGconf_device_variant"} \
       ${IGconf_device_storage_type:+IGconf_device_storage_type="$IGconf_device_storage_type"} \
-      "$IGconf_image_bootsign_cmd" "$payload" "$(stat -c %s "$payload")" "$sig" ||
-      die "$IGconf_image_bootsign_cmd failed"
+      "$IGconf_rpibootimg_signcmd" "$payload" "$(stat -c %s "$payload")" "$sig" ||
+      die "$IGconf_rpibootimg_signcmd failed"
 
-   [[ -s $sig ]] || die "$IGconf_image_bootsign_cmd produced no $sig"
+   [[ -s $sig ]] || die "$IGconf_rpibootimg_signcmd produced no $sig"
    msg "signed ${payload##*/} -> ${sig##*/}"
 }
 
@@ -99,9 +102,31 @@ cmd_sign() {
 }
 
 
+cmd_verity() {
+   (( $# == 1 )) || usage
+
+   local vbmeta="${OUTPUTPATH:?}/$1"
+   local cmdline="${IMAGEMOUNTPATH:?}/cmdline.txt"
+   local roothash off line
+
+   [[ -f $cmdline ]] || die "$cmdline does not exist"
+
+   roothash=$(vbimg get "$vbmeta" "Root hash") || exit 1
+   off=$(vbimg get "$vbmeta" "Hash offset") || exit 1
+
+   read -r line < "$cmdline" || [[ -n $line ]] || die "$cmdline is empty"
+
+   printf '%s roothash=%s systemd.verity_root_options=hash-offset=%s\n' \
+      "$line" "$roothash" "$off" > "$cmdline" || die "could not write $cmdline"
+
+   msg "added verity root hash and hash offset to cmdline.txt"
+}
+
+
 case ${1:-} in
    ramdisk) shift; cmd_ramdisk "$@" ;;
    sign)    shift; cmd_sign    "$@" ;;
+   verity)  shift; cmd_verity  "$@" ;;
    "")      usage ;;
    *)       die "unknown operation '$1'" ;;
 esac

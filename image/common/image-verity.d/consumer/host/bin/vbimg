@@ -1,0 +1,126 @@
+#!/bin/bash
+#
+# dm-verity helper for genimage templates
+#
+# Refs:
+# https://docs.kernel.org/admin-guide/device-mapper/verity.html
+# veritysetup(8)
+#
+# Options:
+#
+# format <place> <args> Add a dm-verity hash tree to the image the hook is
+#                       attached to ($IMAGEOUTFILE). <place> is where the tree
+#                       goes: append, directly after the image's data, or end,
+#                       ending at the image's configured size ($IMAGESIZE).
+#                       <args> are passed to veritysetup format. Writes
+#                       <stem>.vbmeta to $OUTPUTPATH holding the verity header,
+#                       root hash and hash offset as "Label: value" lines.
+#                       This is not the Android AVB vbmeta format.
+#
+# get <vbmeta> <label>  Print the value of <label> in <vbmeta>.
+
+set -u
+
+warn() { echo "VBIMG: $*" >&2; }
+die() { warn "$*"; exit 1; }
+msg() { echo "VBIMG: $*"; }
+usage() { die "usage: vbimg format <append|end> <veritysetup args> | vbimg get <vbmeta> <label>"; }
+
+
+get() {
+   local file=$1 label=$2 line value
+
+   [[ -f $file ]] || die "$file does not exist"
+
+   while IFS= read -r line; do
+      if [[ $line == "${label}:"* ]]; then
+         read -r value <<< "${line#*:}"
+         [[ -n $value ]] || die "${file##*/}: no value for $label"
+         echo "$value"
+         return 0
+      fi
+   done < "$file"
+
+   die "${file##*/}: no $label"
+}
+
+
+cmd_format() {
+   (( $# >= 1 )) || usage
+
+   local place=$1
+   shift
+   [[ $place == append || $place == end ]] || die "unknown placement '$place'"
+
+   local img="${IMAGEOUTFILE:?}"
+   [[ -f $img ]] || die "$img does not exist"
+
+   local name=${img##*/}
+   local vbmeta="${OUTPUTPATH:?}/${name%.*}.vbmeta"
+   local tmp="${vbmeta}.tmp"
+   local tree="${vbmeta}.tree"
+   local datasize off size blocks bsize hbsize treesize roothash
+
+   rm -f "$vbmeta" "$tmp" "$tree"
+
+   datasize=$(stat -c %s "$img") || die "could not stat $img"
+
+   if [[ $place == append ]]; then
+      # The tree goes straight after the data
+      off=$datasize
+      veritysetup format --hash-offset="$off" "$@" "$img" "$img" > "$tmp" ||
+         die "veritysetup format failed for $name"
+
+   else
+      # Build the tree on its own to learn its size
+      veritysetup format "$@" "$img" "$tree" > "$tmp" ||
+         die "veritysetup format failed for $name"
+      treesize=$(stat -c %s "$tree") || die "could not stat $tree"
+      hbsize=$(get "$tmp" "Hash block size") || exit 1
+
+      # Place it so it ends at the image size, on a hash block boundary
+      off=$(( (${IMAGESIZE:?} - treesize) / hbsize * hbsize ))
+      (( off >= datasize )) ||
+         die "$name: no room for the hash tree before $IMAGESIZE"
+      dd if="$tree" of="$img" bs="$hbsize" seek=$(( off / hbsize )) \
+         conv=notrunc status=none || die "could not write the hash tree to $name"
+      rm -f "$tree"
+
+      # Describe the image, as append does, reading the placed header back
+      roothash=$(get "$tmp" "Root hash") || exit 1
+      veritysetup dump --hash-offset="$off" "$img" > "$tmp" ||
+         die "veritysetup dump failed for $name"
+      printf 'Root hash:\t%s\n' "$roothash" >> "$tmp" || die "could not write $tmp"
+   fi
+
+   # veritysetup leaves data after the last whole data block unprotected
+   blocks=$(get "$tmp" "Data blocks") || exit 1
+   bsize=$(get "$tmp" "Data block size") || exit 1
+   (( blocks * bsize == datasize )) ||
+      die "$name: size $datasize is not a multiple of the data block size $bsize"
+
+   # genimage truncates an image larger than its partition without an error
+   size=$(stat -c %s "$img") || die "could not stat $img"
+   (( size <= ${IMAGESIZE:?} )) ||
+      die "$name: size $size with the hash tree exceeds $IMAGESIZE"
+
+   # Record where the tree is and publish the vbmeta
+   printf 'Hash offset:\t%s\n' "$off" >> "$tmp" || die "could not write $tmp"
+   mv "$tmp" "$vbmeta" || die "could not write $vbmeta"
+
+   msg "$name: hash tree at $off, ${vbmeta##*/} written"
+}
+
+
+cmd_get() {
+   (( $# == 2 )) || usage
+   get "$1" "$2"
+}
+
+
+case ${1:-} in
+   format) shift; cmd_format "$@" ;;
+   get)    shift; cmd_get    "$@" ;;
+   "")     usage ;;
+   *)      die "unknown operation '$1'" ;;
+esac

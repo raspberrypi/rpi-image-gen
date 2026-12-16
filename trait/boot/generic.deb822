@@ -4,6 +4,18 @@ X-Env-Trait-gpt-Valid: bool
 X-Env-Trait-slotted-Desc: Device boots from one of several slots, eg A/B, and each boot may use a different slot
 X-Env-Trait-slotted-Valid: bool
 
+X-Env-Trait-signable-Desc: Boot chain verifies a cryptographic signature of the boot image
+X-Env-Trait-signable-Valid: bool
+
+X-Env-Trait-signed-Desc: Boot chain requires a cryptographically signed boot image
+X-Env-Trait-signed-Valid: bool
+X-Env-Trait-signed-Requires: boot:signable
+
+X-Env-Trait-verified-Desc: Boot chain extends trust from the signed boot image to the operating system
+X-Env-Trait-verified-Valid: bool
+X-Env-Trait-verified-Triggers:
+ when=y set (boot:signed)=y
+
 X-Env-Trait-os-customisation-Desc: Boot-time OS customisation support. An agent in the
  image customises each instance of it from data supplied for that instance.
 X-Env-Trait-os-customisation-Valid: bool

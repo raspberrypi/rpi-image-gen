@@ -14,3 +14,10 @@ case ${IGconf_image_updatefmt} in
       die "unsupported update format: ${IGconf_image_updatefmt}"
       ;;
 esac
+
+# verified boot metadata for system slot
+case ${IGconf_image_rootfs_type} in
+   erofs)
+      cp -v "${IGconf_image_outputdir}/system.vbmeta" "${1}"
+      ;;
+esac

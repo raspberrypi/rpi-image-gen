@@ -7,3 +7,11 @@ set -eu
 # Install modules into the initramfs
 mkdir -p "$1/etc/dracut.conf.d"
 echo 'force_drivers+=" erofs "' > "$1/etc/dracut.conf.d/erofs.conf"
+
+# dm-verity root (erofs)
+if [[ $IGconf_image_rootfs_type == erofs ]]; then
+   cat << EOF > "$1/etc/dracut.conf.d/verity.conf"
+add_dracutmodules+=" systemd-veritysetup "
+force_drivers+=" dm-verity "
+EOF
+fi

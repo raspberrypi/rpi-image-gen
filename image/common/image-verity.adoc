@@ -1,0 +1,5 @@
+= image-verity
+
+Provides `dm-verity` (https://docs.kernel.org/admin-guide/device-mapper/verity.html) host tooling for consumer layers.
+
+`vbimg` ('Verified Boot Image') assumes it's running in genimage context, such as from an `exec-post` command. It adds a dm-verity hash tree to the image (so the data and its hash tree can share one partition) and records what's needed to activate it. This tool is not required if the hash tree is to exist in a separate partition to the source image. In those cases, genimage's `verity` image type can be used.

@@ -1,0 +1,7 @@
+# METABEGIN
+# X-Env-Layer-Name: image-verity
+# X-Env-Layer-Category: image
+# X-Env-Layer-Desc: dm-verity tooling for images built on the host
+# X-Env-Layer-Version: 1.0.0
+# METAEND
+---

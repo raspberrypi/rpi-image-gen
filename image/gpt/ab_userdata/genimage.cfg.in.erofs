@@ -1,3 +1,9 @@
+image system.sparse {
+   android-sparse {
+      image = system.erofs
+   }
+}
+
 image <IMAGE_NAME>.<IMAGE_SUFFIX>.sparse {
    android-sparse {
       image = <IMAGE_NAME>.<IMAGE_SUFFIX>
@@ -13,12 +19,6 @@ image bootconfig.sparse {
 image boot.sparse {
    android-sparse {
       image = boot.vfat
-   }
-}
-
-image system.sparse {
-   android-sparse {
-      image = system.erofs
    }
 }
 
@@ -91,6 +91,7 @@ image boot.img {
    }
    size = 100%
    mountpoint = "/boot/firmware"
+   exec-pre = "bootimg verity system.vbmeta"
 }
 
 image boot.vfat {
@@ -110,13 +111,7 @@ image system.erofs {
    size = <SYSTEM_SIZE>
    mountpoint = "/"
    exec-pre = "<SLOTP> SYSTEM"
-}
-
-image system.verity {
-   verity {
-      image = "system.erofs"
-      extraargs = "<VERITY_SYSTEM>"
-   }
+   exec-post = "vbimg format append <VERITY_SYSTEM>"
 }
 
 image persistent.ext4 {

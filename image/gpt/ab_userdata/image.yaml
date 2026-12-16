@@ -3,8 +3,8 @@
 # X-Env-Layer-Category: image
 # X-Env-Layer-Desc: Immutable GPT A/B layout for rotational OTA updates,
 #  boot/system redundancy, and a shared persistent data partition.
-# X-Env-Layer-Version: 7.1.0
-# X-Env-Layer-Requires: image-base,image-genimage,device-base,rpi-ab-slot-mapper,systemd-min,slot-state
+# X-Env-Layer-Version: 8.0.0
+# X-Env-Layer-Requires: image-base,image-genimage,rpi-bootimg,image-verity,device-base,rpi-ab-slot-mapper,systemd-min,slot-state
 # X-Env-Layer-AfterProvider: device
 # X-Env-Layer-Provides: image,boot:slotted
 #
@@ -43,6 +43,7 @@
 # X-Env-Var-rootfs_type-Required: n
 # X-Env-Var-rootfs_type-Valid: ext4,erofs
 # X-Env-Var-rootfs_type-Set: y
+# X-Env-Var-rootfs_type-Conflicts: has('boot:verified') and IGconf_image_rootfs_type != 'erofs'
 # X-Env-Var-rootfs_type-Triggers:
 #  set IGconf_fs_ext4_mkfs_args="-F -b ${IGconf_linux_page_size}" policy=lazy
 #  when=IGconf_image_rootfs_type == 'erofs' set IGconf_fs_erofs_mkfs_args="-b ${IGconf_linux_page_size} -z zstd,3" policy=lazy
@@ -107,5 +108,6 @@ mmdebstrap:
     - dosfstools
     - e2fsprogs
     - dracut
+    - systemd-cryptsetup
   customize-hooks:
     - mkdir -p $1/bootfs
