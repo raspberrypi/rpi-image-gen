@@ -61,7 +61,7 @@ A layer's generated documentation page lists any hooks, late hooks and overlays 
 A layer may ship its own programs for use during the build, eg for its hooks:
 
 - **`<layer-stem>.d/host/bin/`**: Executables that run on any build machine, eg scripts.
-- **`<layer-stem>.d/<DEB_BUILD_GNU_TYPE>/bin/`**: Executables built for the build machine, eg `<layer-stem>.d/x86_64-linux-gnu/bin/`. These take precedence over `host/bin/`.
+- **`<layer-stem>.d/host/<DEB_BUILD_GNU_TYPE>/bin/`**: Executables built for the build machine, eg `<layer-stem>.d/host/x86_64-linux-gnu/bin/`. These take precedence over `host/bin/`.
 
 Both are prepended to `PATH` for the whole build (ie global scope), with later layers in the build plan ahead of earlier ones.
 
@@ -69,10 +69,10 @@ The same two directories under `<layer-stem>.d/self/` are prepended to `PATH` fo
 
 The same two directories under `<layer-stem>.d/consumer/` are prepended to `PATH` for the standalone hooks of layers that directly Require the layer. YAML hooks can't use them.
 
-In a hook's `PATH`, a layer's own `self/` directories take precedence over its dependencies' `consumer/` directories, and an earlier dependency in the build order takes precedence over a later one. For example, if layer `app` Requires `base` and `tools`, and `base` is earlier in the build order, `app`'s hooks run with:
+In a hook's `PATH`, the layer's own `self/` directories come first, then its dependencies' `consumer/` directories (later in the build order first), then the global ones. For example, if layer `app` Requires `base` and `tools`, and `base` is earlier in the build order, `app`'s hooks run with:
 
 ----
-PATH=app.d/self/host/bin:base.d/consumer/host/bin:tools.d/consumer/host/bin:<rest of PATH>
+PATH=app.d/self/host/bin:tools.d/consumer/host/bin:base.d/consumer/host/bin:<rest of PATH>
 ----
 
 [[for]]
@@ -86,6 +86,8 @@ A layer can offer 'drop-in' directories that other layers put files in, which it
 Either location may instead name a major version of the target: `<target>@X/` applies only when the target's major version is `X`. A layer that must work with more than one major version of a target ships a directory for each, and those that don't match are ignored. Minor versions can't be targeted: a minor version change must always be compatible.
 
 Of a layer's files with the same name, one in `<target>@X/` wins over one in `<target>/`, and at the same level a work directory file replaces a static one. An empty file therefore disables a static file of the same name. Each layer's files are processed in lexicographic order, so numbered names (eg `50-slot`) controls where each one applies. All layers are processed in build plan order.
+
+A layer's files are processed with its own hook `PATH`, so commands they run can use the layer's own `self/` executables and its dependencies' `consumer/` ones, as well as the global ones.
 
 == X-Env Metadata
 Layers use a custom X-Env metadata schema that strictly follows the DEB822 format (https://repolib.readthedocs.io/en/latest/deb822-format.html) embedded within YAML comment blocks. The metadata is delimited by `# METABEGIN` and `# METAEND` markers and parsed using the standard `python3-debian` DEB822 parser. By using metadata fields a layer can define attributes, dependencies, and configuration variables. The metadata is parsed separately from the standard YAML content.

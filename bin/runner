@@ -152,7 +152,7 @@ layer_vars() {
 
    # Private executables, then those the layer's dependencies provide.
    local path
-   path=$(layer_hook_path "$PLAN" "${layer}-${version}") || die "runner: ${layer}: hook path"
+   path=$(plan_field "$PLAN" "${layer}-${version}" HOOKPATH) || die "runner: ${layer}: hook path"
    [[ -n $path ]] && _lvars+=( "PATH=${path}:${PATH}" ) || true
 }
 
