@@ -1,7 +1,7 @@
 # METABEGIN
 # X-Env-Layer-Name: fake-hwclock
 # X-Env-Layer-Desc: Persistent time management for non-RTC systems.
-# X-Env-Layer-Version: 1.0.0
+# X-Env-Layer-Version: 1.1.0
 # METAEND
 ---
 mmdebstrap:
@@ -9,4 +9,14 @@ mmdebstrap:
     - fake-hwclock
   customize-hooks:
     - date -d "@${SOURCE_DATE_EPOCH}" > $1/etc/fake-hwclock.data
-    - $BDEBSTRAP_HOOKS/enable-units "$1" fake-hwclock
+    - |-
+      set -eu
+      # fake-hwclock >= 0.14 (e.g. trixie) vendor-masks the legacy
+      # fake-hwclock unit and provides fake-hwclock-load (boot),
+      # fake-hwclock-save (shutdown) and an hourly timer instead; enable
+      # those. On older releases (e.g. bookworm) enable the legacy unit.
+      if [ "$(readlink "$1/usr/lib/systemd/system/fake-hwclock.service" 2>/dev/null)" = "/dev/null" ]; then
+        $BDEBSTRAP_HOOKS/enable-units "$1" fake-hwclock-load fake-hwclock-save fake-hwclock-save.timer
+      else
+        $BDEBSTRAP_HOOKS/enable-units "$1" fake-hwclock
+      fi
