@@ -1,9 +1,10 @@
 # METABEGIN
-# X-Env-Layer-Name: rpi-linux-v7l
+# X-Env-Layer-Name: rpi-linux-v6
 # X-Env-Layer-Category: kernel
-# X-Env-Layer-Desc: Raspberry Pi v7l kernel
-# X-Env-Layer-Version: 1.2.0
+# X-Env-Layer-Desc: Raspberry Pi v6 kernel
+# X-Env-Layer-Version: 1.0.0
 # X-Env-Layer-Requires: rpi-linux-base
+# X-Env-Layer-RequiresProvider: hw:device:rpi,hw:isa:armv6
 # X-Env-Layer-AfterProvider: debian-base
 # METAEND
 ---
@@ -13,4 +14,4 @@ mmdebstrap:
   architectures:
     - armhf
   packages:
-    - linux-image-rpi-v7l
+    - linux-image-rpi-v6

@@ -1,0 +1,6 @@
+X-Env-Trait-zero1-Desc: Raspberry Pi Zero 1 - BCM2835 platform (single ARM11, ARMv6, no Ethernet)
+X-Env-Trait-zero1-Valid: bool
+X-Env-Trait-zero1-Triggers:
+ when=y set (hw:soc:bcm2835)=y
+ when=y set (hw:storage:sd)=y
+ when=y set (boot:rpi:vc-firmware)=y

@@ -1,0 +1,30 @@
+# METABEGIN
+# X-Env-Layer-Name: rpizero1
+# X-Env-Layer-Category: device
+# X-Env-Layer-Desc: Raspberry Pi Zero 1 (BCM2835, ARMv6) specific device layer
+# X-Env-Layer-Version: 1.0.0
+# X-Env-Layer-Requires: rpi-device-base,rpi-linux-v6
+# X-Env-Layer-Provides: rpi-device,hw:device:rpi:zero1
+#
+# X-Env-VarPrefix: device
+#
+# X-Env-Var-class: zero1
+# X-Env-Var-class-Desc: Device class
+# X-Env-Var-class-Required: n
+# X-Env-Var-class-Valid: keywords:zero1
+# X-Env-Var-class-Set: y
+#
+# X-Env-Var-storage_type: sd
+# X-Env-Var-storage_type-Desc: Storage media the image is intended for, as seen
+#  by the OS.
+# X-Env-Var-storage_type-Required: n
+# X-Env-Var-storage_type-Valid: keywords:sd
+# X-Env-Var-storage_type-Set: y
+#
+# X-Env-Var-assetdir: ${DIRECTORY}
+# X-Env-Var-assetdir-Desc: Device specific asset directory
+# X-Env-Var-assetdir-Required: n
+# X-Env-Var-assetdir-Valid: dir
+# X-Env-Var-assetdir-Set: y
+# METAEND
+---

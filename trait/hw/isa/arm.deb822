@@ -1,3 +1,11 @@
+X-Env-Trait-armv6-Desc: Armv6 ISA
+X-Env-Trait-armv6-Valid: bool
+
+X-Env-Trait-armv6zk-Desc: Armv6ZK ISA (Armv6Z + Armv6K extensions)
+X-Env-Trait-armv6zk-Valid: bool
+X-Env-Trait-armv6zk-Triggers:
+ when=y set (hw:isa:armv6)=y
+
 X-Env-Trait-armv7-Desc: Armv7-A ISA
 X-Env-Trait-armv7-Valid: bool
 

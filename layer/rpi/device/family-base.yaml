@@ -2,7 +2,7 @@
 # X-Env-Layer-Name: rpi-device-base
 # X-Env-Layer-Category: device
 # X-Env-Layer-Desc: Raspberry Pi device base layer and defaults
-# X-Env-Layer-Version: 2.1.0
+# X-Env-Layer-Version: 2.2.0
 # X-Env-Layer-Requires: device-base,rpi-boot-firmware,rpi-idp,rpi-device-secpolicy
 # X-Env-Layer-Provides: device
 # X-Env-Layer-RequiresProvider: rpi-device,systemd,network-activator
@@ -18,7 +18,7 @@
 # X-Env-Var-class: pi5
 # X-Env-Var-class-Desc: Raspberry Pi device classification
 # X-Env-Var-class-Required: n
-# X-Env-Var-class-Valid: zero2w,pi3,pi4,cm4,pi5,cm5
+# X-Env-Var-class-Valid: pi1,zero1,zero2w,pi3,pi4,cm4,pi5,cm5
 # X-Env-Var-class-Set: lazy
 #
 # X-Env-Var-variant: none
