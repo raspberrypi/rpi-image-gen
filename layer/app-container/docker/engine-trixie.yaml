@@ -2,7 +2,7 @@
 # X-Env-Layer-Name: docker-debian-trixie
 # X-Env-Layer-Category: container
 # X-Env-Layer-Desc: Docker engine and framework for Debian Trixie
-# X-Env-Layer-Version: 2.1.0
+# X-Env-Layer-Version: 2.2.0
 # X-Env-Layer-Provides: docker
 # X-Env-Layer-Requires: device-user-admin,sys-build-base
 #
@@ -44,3 +44,5 @@ mmdebstrap:
       if igconf isy docker_trust_user1 ; then
          chroot $1 sh -c "adduser $IGconf_device_user1 docker"
       fi
+    - install -d -m 0710 $1/var/lib/docker
+    - install -d -m 0701 $1/var/lib/docker/volumes
